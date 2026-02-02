@@ -1,0 +1,79 @@
+<?php
+    require_once(dirname(__FILE__) . "/dao/user_dao.php");
+    header('Content-Type: application/json');
+
+    $method = $_SERVER['REQUEST_METHOD'];
+    $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+
+    switch ($path) {
+        case '/register':
+            if ($method === 'POST') {
+                ejecutarRegistro();
+            } else {
+                responderError(405, "Método no permitido");
+            }
+            break;
+
+        case '/token':
+            if ($method === 'POST') {
+                ejecutarLogin();
+            } else {
+                responderError(405, "Método no permitido");
+            }
+            break;
+
+        case '/analytics/search':
+            if ($method === 'GET') {
+                //$usuario = validarJWT(); 
+                //ejecutarBusqueda();
+            }
+            break;
+
+        default:
+            responderError(404, "Endpoint no encontrado");
+            break;
+    }
+
+
+    function ejecutarRegistro() {
+        $json = file_get_contents('php://input');
+        $data = json_decode($json, true);
+
+        if (!isset($data['email'])) {
+            responderError(400, "Invalid or missing 'email' parameter."); 
+            return;
+        }
+
+        $apiKey = register($data['email']); 
+
+        http_response_code(201); 
+        echo json_encode([
+            "email" => $data['email'],
+            "api_key" => $apiKey
+        ]);
+    }
+
+    function ejecutarLogin() {
+        // Leer el body JSON
+        $json = file_get_contents('php://input');
+        $data = json_decode($json, true);
+
+        if (!isset($data['email']) || !isset($data['api_key'])) {
+            responderError(400, "Invalid or missing 'email' or 'api_key' parameter.");
+            return;
+        }
+
+        $resultado = token($data['email'], $data['api_key']);
+
+        if (is_array($resultado)) {
+            echo json_encode($resultado);
+        } else {
+            responderError(401, "Unauthorized: " . $resultado);
+        }
+    }
+
+    function responderError($code, $message) {
+        http_response_code($code); 
+        echo json_encode(["error" => $message]); 
+    }
+        
