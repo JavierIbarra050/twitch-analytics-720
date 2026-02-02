@@ -2,6 +2,11 @@
     require_once(dirname(__FILE__) . "/dao/user_dao.php");
     header('Content-Type: application/json');
 
+
+    /*
+        Guardamos en $method el request del cliente (GET, POST)
+        Guardamos en $path la URI del cliente
+    */
     $method = $_SERVER['REQUEST_METHOD'];
     $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 
@@ -34,6 +39,11 @@
             break;
     }
 
+    /*
+        Funcion previa para validar el registro.
+        Revisa los datos que envia el usuario.
+        Si fueran correctos, llama a la funcion register del archivo user_dao.php
+    */
 
     function ejecutarRegistro() {
         $json = file_get_contents('php://input');
@@ -53,6 +63,11 @@
         ]);
     }
 
+    /*
+        Funcion previa para validar el login.
+        Revisa los datos que envia el usuario.
+        Si fueran correctos, llama a la funcion token del archivo user_dao.php
+    */
     function ejecutarLogin() {
         // Leer el body JSON
         $json = file_get_contents('php://input');
