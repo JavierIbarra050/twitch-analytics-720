@@ -1,5 +1,7 @@
 <?php
     require_once(dirname(__FILE__) . "/dao/user_dao.php");
+    require_once(dirname(__FILE__) . "/servicios/twitch_service.php");
+
     header('Content-Type: application/json');
 
 
@@ -29,8 +31,19 @@
 
         case '/analytics/search':
             if ($method === 'GET') {
+                /* Pendiente de hacer: Validar el JWT */
                 //$usuario = validarJWT(); 
-                //ejecutarBusqueda();
+                
+                $query = $_GET['query'] ?? null;
+
+                if ($query !== null) {
+                    responderError(400, "Query vacia o invalida");
+                } else {
+                    $resultado = buscarCategoria($query);
+                }
+            } else {
+                responderError(405, "Método no permitido");
+
             }
             break;
 
