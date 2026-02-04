@@ -49,18 +49,26 @@
         $json = file_get_contents('php://input');
         $data = json_decode($json, true);
 
-        if (!isset($data['email'])) {
-            responderError(400, "Invalid or missing 'email' parameter."); 
+        if ($data == null || !isset($data['email']) || !filter_var($data['email'], FILTER_VALIDATE_EMAIL)) { //mensaje nulo || correo no nulo || contraseña no nula
+            responderError(400, "error: Invalid or missing 'email' parameter."); 
             return;
         }
 
-        $apiKey = register($data['email']); 
+        $apiKey = register($data['email']); //llamada a la funcion de user_dao.php, devuelve la apikey o el tipo de error
 
-        http_response_code(201); 
-        echo json_encode([
-            "email" => $data['email'],
-            "api_key" => $apiKey
-        ]);
+        if($apiKey == "error 409"){
+            responderError(409, "error: Email already registered"); 
+        }
+        elseif($apiKey == "error 500"){
+            responderError(500, "error: Internal server error");
+        }
+        else{
+            http_response_code(201); 
+            echo json_encode([
+                "email" => $data['email'],
+                "api_key" => $apiKey
+            ]);
+        }
     }
 
     /*
