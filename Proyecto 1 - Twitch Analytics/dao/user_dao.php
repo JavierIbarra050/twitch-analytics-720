@@ -10,7 +10,18 @@ require_once(dirname(__FILE__) . "/../db.php");
 function register($email) {
     /* Consigue la conexion a la base de datos */
     $connection = getConnection();
-    if (!$connection) return "error_db";
+    if (!$connection) return "error 500"; //respuesta 500
+
+    //respuesta 409
+    $checkQuery = "SELECT email FROM usuarios WHERE email = ?";
+    $stmtCheck = mysqli_prepare($connection, $checkQuery);
+    mysqli_stmt_bind_param($stmtCheck, 's', $email);
+    mysqli_stmt_execute($stmtCheck);
+    mysqli_stmt_store_result($stmtCheck);
+    if (mysqli_stmt_num_rows($stmtCheck) > 0) {
+        return "error 409"; 
+    }
+    mysqli_stmt_close($stmtCheck);
 
     /* Genera una API key unica */
     $api_key = bin2hex(string: random_bytes(16));
@@ -24,7 +35,7 @@ function register($email) {
     if (mysqli_stmt_execute($stmt)) {
         return $api_key;
     }
-    return "error_insert";
+    return "error: 500"; //respuesta 500 
 }
 
 function generar_jwt($email) {
