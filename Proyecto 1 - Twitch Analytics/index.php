@@ -76,7 +76,7 @@
 
         if ($resultado === "e500") {
             responderError(500, "error: Internal server error.");
-        } elseif($resultado === "e401") {
+        } elseif($resultado === "e409") {
             responderError(401, "error: Email already registered.");
         }else{
             http_response_code(201);
