@@ -97,4 +97,36 @@
         echo json_encode(["error" => $message]); 
         exit;
     }
+
+    if ($method === 'GET') {
+        // Comprobamos la ruta
+        if ($path === '/analytics/search') {
+            
+            if (isset($_GET['query'])) {
+                $textoABuscar = $_GET['query'];
+                ejecutarBusqueda($textoABuscar); // Se lo pasamos a la función
+            } 
+            else {
+                responderError(400, "Falta el parámetro de búsqueda 'query'");
+            }
+    
+        } 
+        else {
+            responderError(404, 'Ruta no encontrada');
+        }
+    }
+    
+    /* 
+        Funcion para llamar al servicio que habla con Twitch 
+        que ha implementado Ibarra
+    */
+    function ejecutarBusqueda($queryRecibida) {
+        $resultadosTwitch = buscarCategoria($queryRecibida);
+    
+        http_response_code(200);
+        echo json_encode([
+            "busqueda" => $queryRecibida,
+            "resultados" => $resultadosTwitch
+        ]);
+    }
         
