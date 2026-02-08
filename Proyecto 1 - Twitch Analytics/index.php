@@ -19,7 +19,24 @@
         }else{
             responderError(404, 'Metodo no valido');
         }
+    }else if ($method === 'GET') {
+        if ($path === '/analytics/search') {
+            
+            if (isset($_GET['query'])) {
+                $textoABuscar = $_GET['query'];
+                ejecutarBusqueda($textoABuscar); 
+            } 
+            else {
+                responderError(400, "Falta el parámetro de búsqueda 'query'");
+            }
+    
+        } 
+        else {
+            responderError(404, 'Ruta no encontrada');
+        }
     }
+
+
     /*
         Funcion que lleva a cabo el registro.
         Revisa los datos que envia el usuario.
@@ -96,5 +113,20 @@
         http_response_code($code); 
         echo json_encode(["error" => $message]); 
         exit;
+    }
+
+    
+    /* 
+        Funcion para llamar al servicio que habla con Twitch 
+        que ha implementado Ibarra
+    */
+    function ejecutarBusqueda($queryRecibida) {
+        $resultadosTwitch = buscarCategoria($queryRecibida);
+    
+        http_response_code(200);
+        echo json_encode([
+            "busqueda" => $queryRecibida,
+            "resultados" => $resultadosTwitch
+        ]);
     }
         
