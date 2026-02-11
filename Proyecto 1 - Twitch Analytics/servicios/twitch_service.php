@@ -1,103 +1,106 @@
 <?php
+require_once(dirname(__FILE__) . "/../db.php");
 
-    /*
-        Credenciales del servicio de la API de twitch:
+/**
+ * Recupera el token y su fecha de la BDD
+ */
+function recuperarTokenDB(mysqli $connection): ?array {
+    $query = "SELECT token, fecha_token FROM admin LIMIT 1";       
+    $stmt = mysqli_prepare($connection, $query);
+    
+    mysqli_stmt_execute($stmt);
+    mysqli_stmt_bind_result($stmt, $token, $fecha);
+    
+    if (mysqli_stmt_fetch($stmt)) {
+        mysqli_stmt_close($stmt); 
 
-        $TWITCH_ID_CLIENTE = "lmghzj3zy6o8ad4jxwlvx5i0eka1ob";
-        $TWITCH_SECRETO_CLIENTE = "x13jy4lywg9blopbwac94rxo2cug4n";
-    */
-
-    function obtenerTokenTwitch() {
-        static $token = null;
-
-        /* 
-            Solicitamos las credenciales. 
-            Por si acaso falla, se dejan aqui por ahora.
-            Mas adelante cuando funcione se quitaran de aqui
-        */
-
-        
-        $client_id = getenv('TWITCH_ID_CLIENTE') ?: "lmghzj3zy6o8ad4jxwlvx5i0eka1ob";
-        $client_secret = getenv('TWITCH_CLIENT_SECRET ') ?: "x13jy4lywg9blopbwac94rxo2cug4n";   
-        
-        if($token != null) return $token;
-
-        /* Solicitamos a Twitch el token para maniobrar */
-        $url = "https://id.twitch.tv/oauth2/token";
-        $data = [
-            'client_id' => $client_id,
-            'client_secret' => $client_secret,
-            'grant_type' => 'client_credentials'
+        return [
+            'token' => $token,
+            'expira' => $fecha
         ];
+    }
+    return null;
+}
 
-        /* Iniciamos la conexion */
-        $ch = curl_init($url);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_POSTFIELDS, $data);
+/**
+ * Comprueba si la fecha actual ha superado la fecha de expiración
+ */
+function haExpirado(string $fechaExpiracion): bool {
+    $expira = new DateTime($fechaExpiracion);
+    $ahora = new DateTime();
+    return $ahora >= $expira; 
+}
 
-        /* Guardamos la respuesta de Twitch */
-        $respuesta = curl_exec($ch);
-        $data = json_decode($respuesta, true);
-        curl_close($ch);
-
-        if ($respuesta !== 200) {
-            error_log("Error de Twitch: " . $respuesta);
-            return null;
-        }
-
-        /* Devolvemos el token, si esta vacio se devuelve null */
-        $token = $data['access_token'] ?? null;
+/**
+ * Solicita a Twitch y guarda en DB
+ */
+function registrarTokenNuevo(mysqli $connection): ?string {
+    $token = solicitarTokenNuevo();
+    if ($token) {
+        actualizarTokenBD($connection, $token);
         return $token;
     }
-        
+    return null;
+}
 
-    function buscarCategoria($query){
-        $clientId = getenv('TWITCH_ID_CLIENTE') ?: "lmghzj3zy6o8ad4jxwlvx5i0eka1ob";
+function solicitarTokenNuevo(): ?string {
+    $client_id = getenv('TWITCH_ID_CLIENTE') ?: "lmghzj3zy6o8ad4jxwlvx5i0eka1ob";
+    $client_secret = getenv('TWITCH_CLIENT_SECRET') ?: "x13jy4lywg9blopbwac94rxo2cug4n";        
 
-        $token = obtenerTokenTwitch();
+    $ch = curl_init();
+    curl_setopt($ch, CURLOPT_URL, "https://id.twitch.tv/oauth2/token");
+    curl_setopt($ch, CURLOPT_POST, 1);
+    curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query([
+        'client_id' => $client_id,
+        'client_secret' => $client_secret,
+        'grant_type' => 'client_credentials'
+    ]));
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
 
-        if (!$token) return [];
+    $respuesta = curl_exec($ch);
+    $http_code = curl_getinfo($ch, CURLINFO_HTTP_CODE); 
 
-        /*  Base de la URL de la api.
-            El '.' concatena la variable $query a la URL.
-            urlencode() se encarga de codificar caracteres especiales en la query.
-        */
+    $data = json_decode($respuesta, true);
 
-        $url = "https://api.twitch.tv/helix/search/categories?query=" . urlencode($query); 
-
-        /* Inicializa la llamada cURL */
-        $ch = curl_init($url);
-
-        /* Cuando se recibe la respuesta, se guarda en una variable */
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-
-        /* Agrega los headers necesarios para la autenticacion */
-        curl_setopt($ch, CURLOPT_HTTPHEADER, [
-            "Client-ID: $clientId",
-            "Authorization: Bearer $token"
-        ]);
-
-        /* Ejecuta la llamada y guarda la respuesta */
-        $respuesta = curl_exec($ch);
-
-        /* Decodifica la respuesta JSON */
-        $data = json_decode($respuesta, true);
-        curl_close($ch);
-
-        $categorias = [];
-        if (isset($data['data'])) {
-            foreach ($data['data'] as $item) {
-                $categorias[] = [
-                    /* Nos quedamos con solo el id y el nombre de las categorias */
-                    "id" => $item['id'],
-                    "name" => $item['name'],
-
-                    // Cambiamos el tamaño al pedido 285x380
-                    "box_art_url" => str_replace(['{width}', '{height}'], ['285', '380'], $item['box_art_url'])
-                ];
-            }
-        }
-
-        return $categorias;
-
+    if ($http_code !== 200 || !isset($data['access_token'])) {
+        return null;
     }
+
+    return $data['access_token'];
+}
+
+function actualizarTokenBD(mysqli $connection, string $token): bool {
+    $fecha = new DateTime(); 
+    $fecha->modify('+4 hours'); 
+    $fechaFinal = $fecha->format('Y-m-d H:i:s');
+
+    $query = "INSERT INTO admin (token, fecha_token) VALUES (?, ?) 
+              ON DUPLICATE KEY UPDATE token = VALUES(token), fecha_token = VALUES(fecha_token)";
+    
+    $stmt = mysqli_prepare($connection, $query);
+    if (!$stmt) return false;
+
+    mysqli_stmt_bind_param($stmt, 'ss', $token, $fechaFinal);
+    $exito = mysqli_stmt_execute($stmt);
+    mysqli_stmt_close($stmt);
+
+    return $exito;
+}
+
+function obtenerTokenTwitch(): string {
+    $connection = getConnection();
+    if (!$connection) return "e500"; 
+
+    $credenciales = recuperarTokenDB($connection);
+
+    if ($credenciales !== null) {
+        if (!haExpirado($credenciales['expira'])) {
+            return $credenciales['token'];
+        }
+    }
+
+    $nuevoToken = registrarTokenNuevo($connection);
+    return $nuevoToken ?: "e500";
+}
+
+echo obtenerTokenTwitch();

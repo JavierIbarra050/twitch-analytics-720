@@ -24,7 +24,7 @@
             
             if (isset($_GET['query'])) {
                 $textoABuscar = $_GET['query'];
-                ejecutarBusqueda($textoABuscar); 
+                //ejecutarBusqueda($textoABuscar); 
             } 
             else {
                 responderError(400, "Falta el parámetro de búsqueda 'query'");
@@ -119,7 +119,7 @@
     /* 
         Funcion para llamar al servicio que habla con Twitch 
         que ha implementado Ibarra
-    */
+    
     function ejecutarBusqueda($queryRecibida) {
         $resultadosTwitch = buscarCategoria($queryRecibida);
     
@@ -129,4 +129,5 @@
             "resultados" => $resultadosTwitch
         ]);
     }
+    */
         

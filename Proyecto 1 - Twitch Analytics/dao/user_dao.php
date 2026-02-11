@@ -33,7 +33,7 @@ function register($email) {
     $api_key = bin2hex(string: random_bytes(16));
     
     /* Inserta el nuevo usuario en la base de datos */
-    $query = "INSERT INTO usuarios (email, api_key, jwt) VALUES (?, ?, '')";
+    $query = "INSERT INTO usuarios (email, api_key, token) VALUES (?, ?, null)";
     $stmt = mysqli_prepare($connection, $query);
     mysqli_stmt_bind_param($stmt, 'ss', $email, $api_key);
     
@@ -50,26 +50,37 @@ function register($email) {
     Devuelve el token o un mensaje de error.
 */
 function token($email, $api_key) {
-    /* Consigue la conexion a la base de datos */
     $connection = getConnection();
     if (!$connection) return "e500";
 
-    /* Verifica las credenciales del usuario */
-    $query = "SELECT * FROM usuarios WHERE email = ? AND api_key = ?";
+    $query = "SELECT id FROM usuarios WHERE email = ? AND api_key = ?";
     $stmt = mysqli_prepare($connection, $query);
     mysqli_stmt_bind_param($stmt, 'ss', $email, $api_key);
     mysqli_stmt_execute($stmt);
     $result = mysqli_stmt_get_result($stmt);
 
-    /* Si existen las credenciales, genera y devuelve el token JWT */
     if ($result && mysqli_num_rows($result) > 0) {
         $usuario = mysqli_fetch_assoc($result);
-        return "123456789abcdefghijklmnopqrstuv";       //Por ahora solo retorno un string fijo
-        //return generar_jwt($usuario['email']);        //Pendiente de habilitar el jwt
-    }else{
-        return "e401";
+        $id_usuario = $usuario['id']; 
+        
+        $token = bin2hex(random_bytes(16));
+        $fecha = new DateTime(); 
+        $fecha->modify('+3 days');
+        $fecha_final = $fecha->format('Y-m-d H:i:s');
+
+        $updateQuery = "UPDATE usuarios SET token = ?, fecha_token = ? WHERE id = ?";
+        $updateStmt = mysqli_prepare($connection, $updateQuery);
+        mysqli_stmt_bind_param($updateStmt, 'ssi', $token, $fecha_final, $id_usuario);
+        
+        if (mysqli_stmt_execute($updateStmt)) {
+            return $token; // Devolvemos el token si todo salió bien
+        } else {
+            return "e500"; // Error al actualizar
+        }
+
+    } else {
+        return "e401"; // Credenciales incorrectas
     }
-    return "e500";
 }
 
 ?>
