@@ -21,19 +21,13 @@
         }
     }else if ($method === 'GET') {
         if ($path === '/analytics/search') {
-            
-            if (isset($_GET['query'])) {
-                $textoABuscar = $_GET['query'];
-                //ejecutarBusqueda($textoABuscar); 
-            } 
-            else {
-                responderError(400, "Falta el parámetro de búsqueda 'query'");
-            }
-    
-        } 
-        else {
-            responderError(404, 'Ruta no encontrada');
+            completarBusquedaNombre(); 
+        }else {
+            responderError(404, 'Metodo no valido');
         }
+    
+    }else {
+        responderError(404, 'Ruta no encontrada');
     }
 
 
@@ -105,9 +99,43 @@
     }
 
 
+    function completarBusquedaNombre(){
+
+        if (!isset($_GET['query']) || empty(trim($_GET['query']))) {
+            responderError(400, "Invalid or missing 'query' parameter.");
+            return;
+        }
+
+        $resultado = buscarPorNombre($_GET['query']);
+
+        if($resultado === "e500"){
+            responderError(500, "error: Internal server error");
+            return;
+        }
+
+        if (isset($resultado['data']) && is_array($resultado['data'])) {
+            foreach ($resultado['data'] as $item) {
+
+                /* Hace falta hacer la url de la imagen por separado para imponer las medidas */
+                $urlImagen = preg_replace('/(\{width\}x\{height\}|\d+x\d+)/', '285x380', $item['box_art_url']);
+
+                $respuestaFinal[] = [
+                    "id" => $item['id'],
+                    "name" => $item['name'],
+                    "box_art_url" => $urlImagen
+                ];
+            }
+
+        }
+
+        http_response_code(200);
+        echo json_encode($respuestaFinal);
+        exit;
+    }
+
+
     /*
         Funcion para gestionar los errores
-
     */
     function responderError($code, $message) {
         http_response_code($code); 
@@ -115,19 +143,5 @@
         exit;
     }
 
-    
-    /* 
-        Funcion para llamar al servicio que habla con Twitch 
-        que ha implementado Ibarra
-    
-    function ejecutarBusqueda($queryRecibida) {
-        $resultadosTwitch = buscarCategoria($queryRecibida);
-    
-        http_response_code(200);
-        echo json_encode([
-            "busqueda" => $queryRecibida,
-            "resultados" => $resultadosTwitch
-        ]);
-    }
-    */
+
         
