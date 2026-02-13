@@ -149,7 +149,21 @@
             return;
         }
         $url = "https://api.twitch.tv/helix/games/top?first=" . $limit;
-        $resultado = realizarLlamadaTwitch($url);
+        $data = realizarLlamadaTwitch($url);
+        if (isset($data['data']) && is_array($data['data'])) {
+            foreach ($data['data'] as $item) {
+
+                $urlImagen = preg_replace('/(\{width\}x\{height\}|\d+x\d+)/', '285x380', $item['box_art_url']);
+
+                $cleanData[] = [
+                    "id" => $item['id'],
+                    "name" => $item['name'],
+                    "box_art_url" => $urlImagen,
+                    "igdb_id" => $item['igdb_id']
+                ];
+            }
+            
+        }
 
     }
 
