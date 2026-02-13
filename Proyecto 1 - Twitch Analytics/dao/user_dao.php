@@ -85,17 +85,18 @@
         }
     }
 
-
-    function buscarPorNombre($gameName) {
-        $url = "https://api.twitch.tv/helix/search/categories?query=" . urlencode($gameName);        
+    function realizarLlamadaTwitch($url){
         $clientId = "lmghzj3zy6o8ad4jxwlvx5i0eka1ob";
         $token = obtenerTokenTwitch();
+        if($token == "e500"){
+            return $token;
+        }
 
         $headers = [
             "Client-Id: $clientId",
             "Authorization: Bearer $token"
         ];
-
+        
         $ch = curl_init();
 
         curl_setopt($ch, CURLOPT_URL, $url);
@@ -111,11 +112,6 @@
         }
         
         return "e500";
-
     }
-
-
-
-
 
 ?>

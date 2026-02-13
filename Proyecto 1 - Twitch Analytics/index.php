@@ -22,6 +22,8 @@
     }else if ($method === 'GET') {
         if ($path === '/analytics/search') {
             completarBusquedaNombre(); 
+        }else if($path === "/analytics/games"){
+            completarTopJuegos();
         }else {
             responderError(404, 'Metodo no valido');
         }
@@ -106,7 +108,8 @@
             return;
         }
 
-        $resultado = buscarPorNombre($_GET['query']);
+        $url = "https://api.twitch.tv/helix/search/categories?query=" . urlencode($_GET['query']); 
+        $resultado = realizarLLamadaTwitch($url);
 
         if($resultado === "e500"){
             responderError(500, "error: Internal server error");
@@ -131,6 +134,23 @@
         http_response_code(200);
         echo json_encode($respuestaFinal);
         exit;
+    }
+
+    function completarTopJuegos(){
+        if (!isset($_GET['limit'])) {
+            responderError(400, "Invalid 'limit' parameter. Must be between 1 and 3.");
+            return;
+        }
+
+        $limit = intval($_GET['limit']);
+
+        if ($limit < 1 || $limit > 3) {
+            responderError(400, "Invalid 'limit' parameter. Must be between 1 and 3.");
+            return;
+        }
+        $url = "https://api.twitch.tv/helix/games/top?first=" . $limit;
+        $resultado = realizarLlamadaTwitch($url);
+
     }
 
 
