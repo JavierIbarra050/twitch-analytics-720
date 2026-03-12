@@ -1,7 +1,5 @@
 <?php
     require_once(dirname(__FILE__) . "/../db.php");
-    require_once(dirname(__FILE__) . "/../servicios/twitch_service.php");
-
 
     /*
         Registra un nuevo usuario en la base de datos.
@@ -75,13 +73,13 @@
             mysqli_stmt_bind_param($updateStmt, 'ssi', $token, $fecha_final, $id_usuario);
             
             if (mysqli_stmt_execute($updateStmt)) {
-                return $token; 
+                return $token; // Devolvemos el token si todo salió bien
             } else {
-                return "e500";
+                return "e500"; // Error al actualizar
             }
 
         } else {
-            return "e401"; 
+            return "e401"; // Credenciales incorrectas
         }
     }
 
@@ -113,5 +111,6 @@
         
         return "e500";
     }
+
 
 ?>

@@ -37,3 +37,4 @@
         /* Devuelve la instancia de la conexion */
         return $connection;
     }
+?>

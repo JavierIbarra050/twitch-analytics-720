@@ -24,12 +24,10 @@ La API está desplegada y es accesible públicamente en:
   - **Ruta:** POST /register
   - **Tipo(JSON):** {"email": "usuario@ejemplo.com"}
   - **Descripción:** Crea un nuevo usuario y devuelve una api_key única.
-
 + Obtención de tocken de acceso
   - **Ruta:** POST /token
   - **Tipo(JSON):** {"email": "...", "api_key": "..."}
   - **Descripción** Valida las credenciales y genera un token de sesión válido por 3 días.
-
 + Buscador de categorias
   - **Ruta:** GET /analytics/search?query={nombre}
   - **Descripción:** Busca categorías en Twitch. Devuelve ID, Nombre y URL de imagen optimizada.
@@ -37,23 +35,25 @@ La API está desplegada y es accesible públicamente en:
 ## Base de datos
 El sistema requiere dos tablas principales:
 1. **usuarios:** Almacena el email, la api_key y el token de sesión del usuario final.
-2. **admin:** Almacena el token de acceso de la App de Twitch. Su función es optimizar el uso del token que proporciona Twitch. Al durar 4 horas, se usa el mayor número de veces hasta que caduque.
+2. **admin:** Almacena el token de acceso de la App de Twitch para evitar que el usuario lo pida todo el rato.
 
 ## Algunas Decisiones Técnicas
 + **Estilo de código:** Uso de camelCase para variables y funciones.
 + **Manejo de Errores:** Las respuestas siempre se devuelven en formato JSON con su código correspondiente (200, 201, 400, 401, 500).
 + **Guardar el token:** Se guarda el token de Twitch con su fecha de caducidad para no estar solicitándolo todo el tiempo.
 + **Seguridad:** Uso de mysqli_prepare y bind_param para prevenir Inyección SQL.
-+ **Arquitectura** Se ha llevado a cabo el proyecto usando el Principio de Responsabilidad Única para mejorar el entendimiento y la estructura del código.
 
 ## Instalación y Uso
 Para ejecutar este proyecto localmente:
 1. **Clonar el repositorio:** "git clone [URL-del-repo]"
 2. **Dependencias:** Ejecutar "composer install" para instalar los conectores de base de datos.
-3. **Servidor:** Utilizar el comando "php -S localhost:8000" en la raíz del proyecto.
-4. **Base de Datos:** Realizar de manera ordenada el **Endpoint 1** (register) y el **Endpoint 2** (token) para así poder acceder al resto de funcionalidades (**Endpoint 3** y **Endpoint 4**)
-
+3. **Servidor:** Utilizar XAMPP o el comando "php -S localhost:8000" en la raíz del proyecto.
+4. **Base de Datos:** Configurar las credenciales en "db.php" y crear las tablas "usuarios" y "admin".
+<!-- No se si me dejo algo-->
 
 ## Requisitos de Instalación
 Para ejecutar este proyecto en un entorno local, hay que cumplir con lo siguiente:
-1. **PHP:** Ejecutar en la raíz del proyecto el comando "php -S localhost:8000"
+1. **PHP:** <!-- No se cual es la verdad-->
+2. **Base de Datos:** MySQL.
+4. **Servidor:** <!-- El servidor tiene que ser uno en específico?--> 
+

@@ -1,10 +1,11 @@
 <?php
     require_once(dirname(__FILE__) . "/../db.php");
 
-    /*
+
+    /**
      * Recupera el token y su fecha de la BDD
      */
-    function getTokenBD(mysqli $connection): ?array {
+    function recuperarTokenDB(mysqli $connection): ?array {
         $query = "SELECT token, fecha_token FROM admin LIMIT 1";       
         $stmt = mysqli_prepare($connection, $query);
         
@@ -22,24 +23,6 @@
         return null;
     }
 
-    function setTokenBD(mysqli $connection, string $token): bool {
-        $fecha = new DateTime(); 
-        $fecha->modify('+4 hours'); 
-        $fechaFinal = $fecha->format('Y-m-d H:i:s');
-
-        $query = "INSERT INTO admin (token, fecha_token) VALUES (?, ?) 
-                ON DUPLICATE KEY UPDATE token = VALUES(token), fecha_token = VALUES(fecha_token)";
-        
-        $stmt = mysqli_prepare($connection, $query);
-        if (!$stmt) return false;
-
-        mysqli_stmt_bind_param($stmt, 'ss', $token, $fechaFinal);
-        $exito = mysqli_stmt_execute($stmt);
-        mysqli_stmt_close($stmt);
-
-        return $exito;
-    }
-
     /**
      * Comprueba si la fecha actual ha superado la fecha de expiración
      */
@@ -52,8 +35,16 @@
     /**
      * Solicita a Twitch y guarda en DB
      */
+    function registrarTokenNuevo(mysqli $connection): ?string {
+        $token = solicitarTokenNuevo();
+        if ($token) {
+            actualizarTokenBD($connection, $token);
+            return $token;
+        }
+        return null;
+    }
 
-    function getTokenTwitch(): ?string {
+    function solicitarTokenNuevo(): ?string {
         $client_id = getenv('TWITCH_ID_CLIENTE') ?: "lmghzj3zy6o8ad4jxwlvx5i0eka1ob";
         $client_secret = getenv('TWITCH_CLIENT_SECRET') ?: "x13jy4lywg9blopbwac94rxo2cug4n";        
 
@@ -79,20 +70,29 @@
         return $data['access_token'];
     }
 
-    function registrarTokenNuevo(mysqli $connection): ?string {
-        $token = getTokenTwitch();
-        if ($token) {
-            setTokenBD($connection, $token);
-            return $token;
-        }
-        return null;
+    function actualizarTokenBD(mysqli $connection, string $token): bool {
+        $fecha = new DateTime(); 
+        $fecha->modify('+4 hours'); 
+        $fechaFinal = $fecha->format('Y-m-d H:i:s');
+
+        $query = "INSERT INTO admin (token, fecha_token) VALUES (?, ?) 
+                ON DUPLICATE KEY UPDATE token = VALUES(token), fecha_token = VALUES(fecha_token)";
+        
+        $stmt = mysqli_prepare($connection, $query);
+        if (!$stmt) return false;
+
+        mysqli_stmt_bind_param($stmt, 'ss', $token, $fechaFinal);
+        $exito = mysqli_stmt_execute($stmt);
+        mysqli_stmt_close($stmt);
+
+        return $exito;
     }
 
     function obtenerTokenTwitch(): string {
         $connection = getConnection();
         if (!$connection) return "e500"; 
 
-        $credenciales = getTokenBD($connection);
+        $credenciales = recuperarTokenDB($connection);
 
         if ($credenciales !== null) {
             if (!haExpirado($credenciales['expira'])) {
@@ -103,5 +103,5 @@
         $nuevoToken = registrarTokenNuevo($connection);
         return $nuevoToken ?: "e500";
     }
-
 ?>
+
