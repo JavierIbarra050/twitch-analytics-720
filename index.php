@@ -4,10 +4,7 @@
     require_once(dirname(path: __FILE__) . "/servicios/gameAnalytics.php");
 
     header('Content-Type: application/json');
-    /*
-        Guardamos en $method el request del cliente (GET, POST)
-        Guardamos en $path la URI del cliente
-    */
+
     $method = $_SERVER['REQUEST_METHOD'];
     $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
     $path = str_replace('/index.php', '', $path);
@@ -34,17 +31,8 @@
         responderError(404, 'Ruta no encontrada');
     }
 
-
-    /*
-        Funcion que lleva a cabo el registro.
-        Revisa los datos que envia el usuario.
-        Si fueran correctos, llama a la funcion register del archivo user_dao.php
-    */
     function completarRegistro() {
-        /*
-            Desglosamos la informacion en json
-            Lo guardamos en data para examinarla
-        */
+
         $json = file_get_contents('php://input');
         $data = json_decode($json, true);
 
@@ -62,8 +50,7 @@
             responderError(500, "error: Internal server error");
         }
         else{
-            /* Si no se han recibido errores, se mandara el 201*/
-            http_response_code(201); 
+            http_response_code(201);
 
             echo json_encode([
                 "email" => $data['email'],
@@ -72,13 +59,7 @@
         }
     }
 
-    /*
-        Funcion previa para validar el login.
-        Revisa los datos que envia el usuario.
-        Si fueran correctos, llama a la funcion token del archivo user_dao.php
-    */
     function completarToken() {
-        // Leer el body JSON
         $json = file_get_contents('php://input');
         $data = json_decode($json, true);
 
@@ -92,7 +73,7 @@
         if ($resultado === "e500") {
             responderError(500, "error: Internal server error.");
         } elseif($resultado === "e409") {
-            responderError(401, "error: Email already registered.");
+            responderError(409, "error: Email already registered.");
         }else{
             http_response_code(200);
             echo json_encode([
@@ -120,10 +101,11 @@
             return;
         }
 
+        $respuestaFinal = [];
+
         if (isset($resultado['data']) && is_array($resultado['data'])) {
             foreach ($resultado['data'] as $item) {
 
-                /* Hace falta hacer la url de la imagen por separado para imponer las medidas */
                 $urlImagen = preg_replace('/(\{width\}x\{height\}|\d+x\d+)/', '285x380', $item['box_art_url']);
 
                 $respuestaFinal[] = [
@@ -143,8 +125,7 @@
     function completarTopJuegos() {
 
         validarJWTHeader();
-        
-        /* Validar limit */
+
         if (!isset($_GET['limit'])) {
             responderError(400, "Invalid 'limit' parameter. Must be between 1 and 3.");
         }
@@ -156,7 +137,6 @@
         }
 
 
-        /* Llamar al servicio */
         $resultado = obtenerTopJuegosConEstadisticas($limit);
 
         if ($resultado === null) {
