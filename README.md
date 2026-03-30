@@ -50,6 +50,4 @@ Para ejecutar este proyecto localmente:
 3. **Servidor:** Utilizar XAMPP o el comando "php -S localhost:8000" en la raíz del proyecto.
 4. **Base de Datos:** Configurar las credenciales en "db.php" y crear las tablas "usuarios" y "admin".
 
-2. **Base de Datos:** MySQL.
-4. **Servidor:** <!-- El servidor tiene que ser uno en específico?--> 
 
