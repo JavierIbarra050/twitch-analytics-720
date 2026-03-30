@@ -49,11 +49,7 @@ Para ejecutar este proyecto localmente:
 2. **Dependencias:** Ejecutar "composer install" para instalar los conectores de base de datos.
 3. **Servidor:** Utilizar XAMPP o el comando "php -S localhost:8000" en la raíz del proyecto.
 4. **Base de Datos:** Configurar las credenciales en "db.php" y crear las tablas "usuarios" y "admin".
-<!-- No se si me dejo algo-->
 
-## Requisitos de Instalación
-Para ejecutar este proyecto en un entorno local, hay que cumplir con lo siguiente:
-1. **PHP:** <!-- No se cual es la verdad-->
 2. **Base de Datos:** MySQL.
 4. **Servidor:** <!-- El servidor tiene que ser uno en específico?--> 
 
