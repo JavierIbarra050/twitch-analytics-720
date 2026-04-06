@@ -1,0 +1,32 @@
+grumphp:
+  environment:
+    variables:
+      EXEC_GRUMPHP_COMMAND: 'docker exec -i twitch-analytics-720 php'
+
+  tasks:
+    git_commit_message:
+      enforce_capitalized_subject: false
+      matchers:
+        - '/^\[#\d+\] - .+$/'
+      metadata:
+        label: 'COMMIT FORMAT EXPECTED: "[issueNumber] - Description of the commit"'
+
+    git_branch_name:
+      whitelist:
+        - '/^\d+-[a-zA-Z0-9\-]+$/'
+      metadata:
+        label: 'BRANCH FORMAT EXPECTED: "issueNumber-branch-description"'
+
+    phpcs:
+      standard: 'PSR12'
+      ignore_patterns:
+        - vendor/
+
+    phpmd:
+      ruleset: ['cleancode', 'codesize', 'naming']
+      exclude: ['vendor']
+
+    phpcsfixer:
+      allow_risky: true
+
+    phpunit: ~
