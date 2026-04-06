@@ -1,6 +1,7 @@
 <?php
 
-/** @var \Laravel\Lumen\Routing\Router $router */
+/** @var Router $router */
+use Laravel\Lumen\Routing\Router;
 
 /*
 |--------------------------------------------------------------------------
@@ -12,6 +13,10 @@
 | and give it the Closure to call when that URI is requested.
 |
 */
+
+
+
+$router->post('/register', 'RegisterController@register');
 
 $router->get('/', function () use ($router) {
     return $router->app->version();
