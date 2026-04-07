@@ -8,6 +8,9 @@ use Illuminate\Support\Facades\Validator;
 
 class RegisterValidator
 {
+    /**
+     * @SuppressWarnings(PHPMD.StaticAccess)
+     */
     public static function validate(Request $request): void
     {
         $rules = [
@@ -15,6 +18,8 @@ class RegisterValidator
         ];
 
         $validator = Validator::make($request->all(), $rules);
-        if ($validator->fails()) throw new BadRequestException();
+        if ($validator->fails()) {
+            throw new BadRequestException();
+        }
     }
 }

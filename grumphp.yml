@@ -21,12 +21,14 @@ grumphp:
       standard: 'PSR12'
       ignore_patterns:
         - vendor/
+        - codigoHeredado/
 
     phpmd:
       ruleset: ['cleancode', 'codesize', 'naming']
-      exclude: ['vendor']
+      exclude: ['vendor','codigoHeredado']
 
     phpcsfixer:
       allow_risky: true
+      config: '.php-cs-fixer.dist.php'
 
     phpunit: ~
