@@ -33,6 +33,8 @@ class TokenController extends Controller
             return response()->json(['error' => 'Invalid or missing parameters.'], 400);
         } catch (UnauthorizedException $e) {
             return response()->json(['error' => 'Invalid credentials.'], 401);
+        } catch (Exception $e) {
+            return response()->json(['error' => 'Internal server error.'], 500);
         }
     }
 }
