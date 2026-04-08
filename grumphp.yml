@@ -9,7 +9,7 @@ grumphp:
       matchers:
         - '/^\[#\d+\] - .+$/'
       metadata:
-        label: 'COMMIT FORMAT EXPECTED: "[issueNumber] - Description of the commit"'
+        label: 'COMMIT FORMAT EXPECTED: "[#issueNumber] - Description of the commit"'
 
     git_branch_name:
       whitelist:
