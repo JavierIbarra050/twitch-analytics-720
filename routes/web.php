@@ -14,9 +14,8 @@ use Laravel\Lumen\Routing\Router;
 |
 */
 
-
-
 $router->post('/register', 'RegisterController@register');
+$router->post('/token', 'TokenController@authenticate');
 
 $router->get('/', function () use ($router) {
     return $router->app->version();

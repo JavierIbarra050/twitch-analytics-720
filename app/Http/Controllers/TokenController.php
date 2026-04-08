@@ -1,0 +1,33 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Validators\TokenParametersValidator;
+use Exception;
+use Illuminate\Http\Request;
+use Src\Domain\User;
+
+class TokenController extends Controller
+{
+    public function __construct()
+    {
+    }
+
+    /**
+     * @SuppressWarnings(PHPMD.StaticAccess)
+     */
+    public function authenticate(Request $request)
+    {
+        try {
+            TokenParametersValidator::validate($request);
+            $user = new User($request->input('email'));
+            $user->setApiKey($request->input('apiKey'));
+
+            //ToDo
+            //$this->tokenService->authenticate($user);
+
+            return response()->json(['token' => $user->getApiKey(), 'expires_in' => 259200], 200);
+        } catch (Exception $e) {
+        }
+    }
+}
