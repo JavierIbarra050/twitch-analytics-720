@@ -63,16 +63,15 @@ class RegisterControllerTest extends TestCase
      */
     public function givenValidEmailRegistersReturns201(): void
     {
-        $email = 'notExistingEmail@email.com';
         $mockRepo = Mockery::mock(UserRepository::class);
         $this->app->instance(UserRepository::class, $mockRepo);
 
-        $mockRepo->shouldReceive('isRegistered')->with($email, null)->andReturn(false);
-
+        $mockRepo->shouldReceive('isRegistered')->with('test@email.com', null)->andReturn(false);
         $mockRepo->shouldReceive('register')->with(Mockery::type(User::class))->once();
 
-        $response = $this->call('POST', '/register', ['email' => $email]);
+        $response = $this->call('POST', '/register', ['email' => 'test@email.com']);
 
+        echo $response->getContent();
         $this->assertEquals(201, $response->status());
     }
 }
