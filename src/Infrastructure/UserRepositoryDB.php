@@ -11,10 +11,19 @@ class UserRepositoryDB implements UserRepository
     /**
      * @SuppressWarnings(PHPMD.StaticAccess)
      */
-    public function isRegistered(string $email): bool
+    public function isRegistered(string $email, ?string $apiKey): bool
     {
-        $user = DB::select('SELECT email FROM users WHERE email = ?', [$email]);
-        return !empty($user);
+        if ($apiKey === null) {
+            $user = DB::select('SELECT email FROM users WHERE email = ?', [$email]);
+            return !empty($user);
+        }
+
+        $resultado = DB::select(
+            'SELECT * FROM usuarios WHERE email = ? AND api_key = ?',
+            [$email, $apiKey]
+        );
+
+        return (!empty($resultado));
     }
 
     /**

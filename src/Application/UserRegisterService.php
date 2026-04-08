@@ -14,7 +14,7 @@ class UserRegisterService
 
     public function register(User $user): void
     {
-        if ($this->userRepo->isRegistered($user->getEmail())) {
+        if ($this->userRepo->isRegistered($user->getEmail(), null)) {
             throw new ConflictException();
         }
 

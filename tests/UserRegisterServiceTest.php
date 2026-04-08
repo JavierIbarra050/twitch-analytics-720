@@ -22,7 +22,7 @@ class UserRegisterServiceTest extends TestCase
         $user = new User("existingEmail@gmail.com");
         $userRepositoryMock = Mockery::mock(UserRepository::class);
 
-        $userRepositoryMock->shouldReceive("isRegistered")->with($user->getEmail())->andReturn(true);
+        $userRepositoryMock->shouldReceive("isRegistered")->with($user->getEmail(), null)->andReturn(true);
 
         $userRegisterService = new UserRegisterService($userRepositoryMock);
 
@@ -40,7 +40,7 @@ class UserRegisterServiceTest extends TestCase
         $user = new User("notExistingEmail@gmail.com");
         $userRepositoryMock = Mockery::mock(UserRepository::class);
 
-        $userRepositoryMock->shouldReceive("isRegistered")->with($user->getEmail())->once()->andReturn(false);
+        $userRepositoryMock->shouldReceive("isRegistered")->with($user->getEmail(), null)->once()->andReturn(false);
 
         $userRepositoryMock->shouldReceive('register')->once()->with($user);
 
