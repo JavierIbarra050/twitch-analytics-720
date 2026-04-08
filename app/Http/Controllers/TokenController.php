@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\BadRequestException;
+use App\Exceptions\UnauthorizedException;
 use App\Validators\TokenParametersValidator;
 use Exception;
 use Illuminate\Http\Request;
@@ -27,7 +29,10 @@ class TokenController extends Controller
             //$this->tokenService->authenticate($user);
 
             return response()->json(['token' => $user->getApiKey(), 'expires_in' => 259200], 200);
-        } catch (Exception $e) {
+        } catch (BadRequestException $e) {
+            return response()->json(['error' => 'Invalid or missing parameters.'], 400);
+        } catch (UnauthorizedException $e) {
+            return response()->json(['error' => 'Invalid credentials.'], 401);
         }
     }
 }
