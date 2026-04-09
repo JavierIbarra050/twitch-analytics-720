@@ -3,7 +3,7 @@
 namespace Tests;
 
 use App\Exceptions\ConflictException;
-use Src\Application\UserRegisterService;
+use Src\Application\RegisterService;
 use Src\Domain\Repositories\UserRepository;
 use Src\Domain\User;
 use Mockery;
@@ -24,11 +24,11 @@ class UserRegisterServiceTest extends TestCase
 
         $userRepositoryMock->shouldReceive("isRegistered")->with($user->getEmail())->andReturn(true);
 
-        $userRegisterService = new UserRegisterService($userRepositoryMock);
+        $registerService = new RegisterService($userRepositoryMock);
 
         $this->expectException(ConflictException::class);
 
-        $userRegisterService->register($user);
+        $registerService->register($user);
     }
 
     /**
@@ -44,9 +44,9 @@ class UserRegisterServiceTest extends TestCase
 
         $userRepositoryMock->shouldReceive('register')->once()->with($user);
 
-        $userRegisterService = new UserRegisterService($userRepositoryMock);
+        $registerService = new RegisterService($userRepositoryMock);
 
-        $userRegisterService->register($user);
+        $registerService->register($user);
 
         $this->assertNotNull($user->getApiKey(), "La api_key debería haberse generado");
     }
