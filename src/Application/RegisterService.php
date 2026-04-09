@@ -6,7 +6,7 @@ use App\Exceptions\ConflictException;
 use Src\Domain\Repositories\UserRepository;
 use Src\Domain\User;
 
-class UserRegisterService
+class RegisterService
 {
     public function __construct(private UserRepository $userRepo)
     {

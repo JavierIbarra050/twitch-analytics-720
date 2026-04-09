@@ -7,12 +7,12 @@ use App\Exceptions\ConflictException;
 use App\Validators\RegisterValidator;
 use Exception;
 use Illuminate\Http\Request;
-use Src\Application\UserRegisterService;
+use Src\Application\RegisterService;
 use Src\Domain\User;
 
 class RegisterController extends Controller
 {
-    public function __construct(private UserRegisterService $registerService)
+    public function __construct(private RegisterService $registerService)
     {
     }
 

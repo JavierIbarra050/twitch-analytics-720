@@ -4,7 +4,7 @@ namespace Tests;
 
 use Exception;
 use Mockery;
-use Src\Application\UserRegisterService;
+use Src\Application\RegisterService;
 use Src\Domain\Repositories\UserRepository;
 use Src\Domain\User;
 
