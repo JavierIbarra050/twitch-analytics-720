@@ -31,7 +31,6 @@ class TokenController extends Controller
                 throw new UnauthorizedException();
             }
             $this->tokenService->createJWT($user);
-
             return response()->json(['token' => $user->getJwt(), 'expires_in' => 259200], 200);
         } catch (BadRequestException $e) {
             return response()->json(['error' => 'Invalid or missing parameters.'], 400);
