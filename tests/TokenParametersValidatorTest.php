@@ -12,7 +12,7 @@ class TokenParametersValidatorTest extends TestCase
      * @test
      * @SuppressWarnings(PHPMD.StaticAccess)
      */
-    public function givenEmptyEmailThrowsBadRequestException(): void
+    public function givenMissingEmailThrowsBadRequestException(): void
     {
         $this->expectException(BadRequestException::class);
 
@@ -54,7 +54,7 @@ class TokenParametersValidatorTest extends TestCase
      * @test
      * @SuppressWarnings(PHPMD.StaticAccess)
      */
-    public function givenValidParametersDoesNotThrowException(): void
+    public function givenValidParametersDoesNotThrowsException(): void
     {
 
         $request = Request::create('/token', 'POST', [
