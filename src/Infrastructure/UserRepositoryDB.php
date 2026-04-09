@@ -9,12 +9,18 @@ use Src\Domain\User;
 class UserRepositoryDB implements UserRepository
 {
     /**
+     * @param string $email
+     * @param string|null $apiKey
      * @SuppressWarnings(PHPMD.StaticAccess)
      */
-    public function isRegistered(string $email): bool
+    public function isRegistered(string $email, ?string $apiKey = null): bool
     {
-        $user = DB::select('SELECT email FROM users WHERE email = ?', [$email]);
-        return !empty($user);
+        if ($apiKey === null) {
+            $user = DB::select('SELECT email FROM users WHERE email = ?', [$email]);
+            return !empty($user);
+        }
+        $respuesta = DB::select('SELECT email FROM users WHERE email = ? AND apiKey = ?', [$email, $apiKey]);
+        return !empty($respuesta);
     }
 
     /**
