@@ -7,11 +7,12 @@ use App\Exceptions\UnauthorizedException;
 use App\Validators\TokenParametersValidator;
 use Exception;
 use Illuminate\Http\Request;
+use Src\Application\TokenService;
 use Src\Domain\User;
 
 class TokenController extends Controller
 {
-    public function __construct()
+    public function __construct(private TokenService $tokenService)
     {
     }
 
@@ -25,8 +26,11 @@ class TokenController extends Controller
             $user = new User($request->input('email'));
             $user->setApiKey($request->input('apiKey'));
 
-            //ToDo
-            //$this->tokenService->authenticate($user);
+            $isRegistered = $this->tokenService->authenticate($user);
+            if (!$isRegistered) {
+                throw new UnauthorizedException();
+            }
+            $this->tokenService->createJWT($user);
 
             return response()->json(['token' => $user->getJwt(), 'expires_in' => 259200], 200);
         } catch (BadRequestException $e) {
