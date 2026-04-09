@@ -15,7 +15,7 @@ class TokenParametersValidator
     {
         $rules = [
             'email' => 'required | email | max:255',
-            'api_key' => 'required | api_key | max:32',
+            'api_key' => 'required | string | max:32',
         ];
 
         $validator = Validator::make($request->all(), $rules);
