@@ -11,7 +11,7 @@ use Mockery;
 /**
  * @SuppressWarnings(PHPMD.StaticAccess)
  */
-class UserRegisterServiceTest extends TestCase
+class RegisterServiceTest extends TestCase
 {
     /**
      * @test
