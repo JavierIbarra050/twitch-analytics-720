@@ -22,7 +22,7 @@ class TokenService
      */
     public function createJWT(User $user): void
     {
-        $secret = env('JWT_SECRET', 'default-720');
+        $secret = env('JWT_SECRET', 'default-twitch-analytics-v1-720-jwt-secret-key');
         $payload = [
             "iss" => "twitch-analytics-720",
             "sub" => $user->getEmail(),
