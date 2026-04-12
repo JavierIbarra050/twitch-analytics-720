@@ -16,6 +16,7 @@ use Laravel\Lumen\Routing\Router;
 
 $router->post('/register', 'RegisterController@register');
 $router->post('/token', 'TokenController@authenticate');
+$router->get('/analytics/search', 'SearchCategoriesController@searchCategories');
 
 $router->get('/', function () use ($router) {
     return $router->app->version();
