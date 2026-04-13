@@ -26,9 +26,9 @@ class User
     /**
      * @param mixed $apiKey
      */
-    public function setApiKey($apiKey): void
+    public function setApiKey(): void
     {
-        $this->apiKey = $apiKey;
+        $this->apiKey = bin2hex(random_bytes(16));
     }
 
     /**

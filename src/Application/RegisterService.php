@@ -18,8 +18,7 @@ class RegisterService
             throw new ConflictException();
         }
 
-        $apiKey = bin2hex(random_bytes(16));
-        $user->setApiKey($apiKey);
+        $user->setApiKey();
 
         $this->userRepo->register($user);
     }
