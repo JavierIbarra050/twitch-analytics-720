@@ -9,7 +9,6 @@ use Src\Domain\User;
 
 class TokenControllerTest extends TestCase
 {
-
     /**
      * @test
      * @SuppressWarnings(PHPMD.StaticAccess)
@@ -24,7 +23,7 @@ class TokenControllerTest extends TestCase
 
         $this->app->instance(UserRepository::class, $mockRepo);
 
-        $response = $this->call('POST', '/token', ['email' => $email, 'apiKey' => $apiKey]);
+        $response = $this->call('POST', '/token', ['email' => $email, 'api_key' => $apiKey]);
 
         $this->assertEquals(200, $response->status());
         $data = json_decode($response->getContent(), true);
@@ -41,7 +40,7 @@ class TokenControllerTest extends TestCase
         $mockRepo->shouldReceive('isRegistered')->andReturn(false);
         $this->app->instance(UserRepository::class, $mockRepo);
 
-        $response = $this->call('POST', '/token', ['email' => 'test@email.com', 'apiKey' => 'invalid_key']);
+        $response = $this->call('POST', '/token', ['email' => 'test@email.com', 'api_key' => 'invalid_key']);
 
         $this->assertEquals(401, $response->status());
     }
@@ -74,7 +73,7 @@ class TokenControllerTest extends TestCase
 
         $this->app->instance(UserRepository::class, $mockRepo);
 
-        $response = $this->call('POST', '/token', ['email' => 'test@example.com', 'apiKey' => 'any_key']);
+        $response = $this->call('POST', '/token', ['email' => 'test@example.com', 'api_key' => 'any_key']);
 
         $this->assertEquals(500, $response->status());
     }

@@ -24,7 +24,7 @@ class TokenController extends Controller
         try {
             TokenParametersValidator::validate($request);
             $user = new User($request->input('email'));
-            $user->setApiKey($request->input('apiKey'));
+            $user->setApiKey($request->input('api_key'));
 
             $isRegistered = $this->tokenService->authenticate($user);
             if (!$isRegistered) {
