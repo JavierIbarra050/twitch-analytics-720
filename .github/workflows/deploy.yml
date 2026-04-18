@@ -1,0 +1,32 @@
+name: Deploy to Alwaysdata
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener el código
+        uses: actions/checkout@v4
+
+      - name: Configurar PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.1'
+
+      - name: Instalar dependencias de Composer
+        run: composer install --no-dev --optimize-autoloader
+
+      - name: Subir archivos a Alwaysdata
+        uses: easingthemes/ssh-deploy@main
+        with:
+          SSH_PRIVATE_KEY: ${{ secrets.ALWAYSDATA_SSH_KEY }}
+          ARGS: "-rltgoDzvO --delete"
+          SOURCE: "/"
+          REMOTE_HOST: ${{ secrets.ALWAYSDATA_HOST }}
+          REMOTE_USER: ${{ secrets.ALWAYSDATA_USER }}
+          TARGET: ${{ secrets.ALWAYSDATA_PATH }}
+          EXCLUDE: "/.git/, /tests/, /.github/, /.idea/, .env"
