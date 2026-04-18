@@ -18,7 +18,7 @@ class RegisterService
             throw new ConflictException();
         }
 
-        $user->setApiKey();
+        $user->createApiKey();
 
         $this->userRepo->register($user);
     }
