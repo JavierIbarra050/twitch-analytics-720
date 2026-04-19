@@ -11,8 +11,6 @@ class TwitchRepositoryAPI implements TwitchRepository
 {
     private string $clientId;
     private string $clientSecret;
-    private int $lastExpiresIn = 3600;
-
     public function __construct()
     {
         $this->clientId = env("TWITCH_CLIENT_ID");
@@ -24,25 +22,39 @@ class TwitchRepositoryAPI implements TwitchRepository
      */
     private function getAppToken(): string
     {
-        return Cache::remember('twitch_app_token', $this->lastExpiresIn, function () {
-            $response = Http::post('https://id.twitch.tv/oauth2/token', [
-                'grant_type' => 'client_credentials',
-                'client_id' => $this->clientId,
-                'client_secret' => $this->clientSecret,
-            ]);
-            if ($response->failed()) {
-                throw new Exception("Error al obtener token" . $response->body());
-            }
+        if (Cache::has("twitch_app_token")) {
+            return Cache::get("twitch_app_token");
+        }
 
-            $data = $response->json();
-            $this->lastExpiresIn = $data['expires_in'] - 200;
+        $response = Http::post('https://api.twitch.tv/helix/oauth2/token', [
+            "grant_type" => "client_credentials",
+            "client_id" => $this->clientId,
+            "client_secret" => $this->clientSecret,
+        ]);
+        if ($response->failed()) {
+            throw new Exception("Error al obtener token " . $response->body());
+        }
 
-            return $data['access_token'];
-        });
+        $data = $response->json();
+        $token = $data['access_token'];
+        $expiresIn = $data["expires_in"] - 200;
+
+        Cache::put("twitch_app_token", $token, $expiresIn);
+        return $token;
     }
     public function searchCategories(string $query): array
     {
-        // TODO: Implement searchCategories() method.
-        return [];
+        $token = $this->getAppToken();
+
+        $response = Http::withHeaders([
+            'Client-ID' => $this->clientId,
+            'Authorization' => 'Bearer ' . $token,
+        ])->get("https://api.twitch.tv/helix/search/categories", ['query' => $query]);
+
+        if ($response->failed()) {
+            throw new Exception("Error al buscar categorías" . $response->body());
+        }
+
+        return $response->json()['data'] ?? [];
     }
 }
