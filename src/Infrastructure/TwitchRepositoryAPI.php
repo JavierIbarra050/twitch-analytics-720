@@ -13,8 +13,18 @@ class TwitchRepositoryAPI implements TwitchRepository
     private string $clientSecret;
     public function __construct()
     {
-        $this->clientId = env("TWITCH_CLIENT_ID");
-        $this->clientSecret = env("TWITCH_CLIENT_SECRET");
+        $clientId = env("TWITCH_CLIENT_ID");
+        if (!is_string($clientId) || $clientId === '') {
+            throw new Exception('Falta la variable de entorno TWITCH_CLIENT_ID');
+        }
+
+        $clientSecret = env("TWITCH_CLIENT_SECRET");
+        if (!is_string($clientSecret) || $clientSecret === '') {
+            throw new Exception('Falta la variable de entorno TWITCH_CLIENT_SECRET');
+        }
+
+        $this->clientId = $clientId;
+        $this->clientSecret = $clientSecret;
     }
 
     /**
