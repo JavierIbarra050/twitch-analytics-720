@@ -75,6 +75,11 @@ class TwitchRepositoryAPI implements TwitchRepository
             throw new Exception("Error al buscar categorías " . $response->body());
         }
 
-        return $response->json()['data'] ?? [];
+        $data = $response->json();
+        if (!is_array($data) || !isset($data['data']) || !is_array($data['data'])) {
+            return [];
+        }
+
+        return $data['data'];
     }
 }
