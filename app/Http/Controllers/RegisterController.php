@@ -23,8 +23,7 @@ class RegisterController extends Controller
     {
         try {
             RegisterValidator::validate($request);
-            $user = new User($request->input('email'));
-            $this->registerService->register($user);
+            $user = $this->registerService->register($request->input('email'));
 
             return response()->json(['email' => $user->getEmail(),'api_key' => $user->getApiKey()], 201);
         } catch (BadRequestException $e) {

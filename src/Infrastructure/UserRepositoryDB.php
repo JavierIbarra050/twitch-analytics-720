@@ -19,15 +19,19 @@ class UserRepositoryDB implements UserRepository
             $user = DB::select('SELECT email FROM users WHERE email = ?', [$email]);
             return !empty($user);
         }
-        $respuesta = DB::select('SELECT email FROM users WHERE email = ? AND apiKey = ?', [$email, $apiKey]);
+        $respuesta = DB::select('SELECT email FROM users WHERE email = ? AND api_key = ?', [$email, $apiKey]);
         return !empty($respuesta);
     }
 
     /**
      * @SuppressWarnings(PHPMD.StaticAccess)
      */
-    public function register(User $user): void
+    public function register(string $email): User
     {
+        $user = new User($email);
+        $user->createApiKey();
+
         DB::insert('INSERT INTO users (email, api_key) VALUES (?, ?)', [$user->getEmail(), $user->getApiKey()]);
+        return $user;
     }
 }

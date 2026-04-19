@@ -28,7 +28,7 @@ class RegisterServiceTest extends TestCase
 
         $this->expectException(ConflictException::class);
 
-        $registerService->register($user);
+        $registerService->register("existingEmail@gmail.com");
     }
 
     /**
@@ -38,16 +38,16 @@ class RegisterServiceTest extends TestCase
     public function givenNewUserRegistersSuccessfully(): void
     {
         $user = new User("notExistingEmail@gmail.com");
+        $user->createApiKey();
+
         $userRepositoryMock = Mockery::mock(UserRepository::class);
 
         $userRepositoryMock->shouldReceive("isRegistered")->with($user->getEmail())->once()->andReturn(false);
 
-        $userRepositoryMock->shouldReceive('register')->once()->with($user);
-
+        $userRepositoryMock->shouldReceive('register')->once()->with("notExistingEmail@gmail.com")->andReturn($user);
         $registerService = new RegisterService($userRepositoryMock);
 
-        $registerService->register($user);
-
-        $this->assertNotNull($user->getApiKey(), "La api_key debería haberse generado");
+        $resultUser = $registerService->register("notExistingEmail@gmail.com");
+        $this->assertNotNull($resultUser->getApiKey(), "La api_key debería haberse generado");
     }
 }
