@@ -5,7 +5,6 @@ namespace Tests;
 use Exception;
 use Mockery;
 use Src\Domain\Repositories\UserRepository;
-use Src\Domain\User;
 
 class TokenControllerTest extends TestCase
 {
