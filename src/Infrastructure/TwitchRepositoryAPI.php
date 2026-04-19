@@ -22,8 +22,9 @@ class TwitchRepositoryAPI implements TwitchRepository
      */
     private function getAppToken(): string
     {
-        if (Cache::has("twitch_app_token")) {
-            return Cache::get("twitch_app_token");
+        $cachedToken = Cache::get("twitch_app_token");
+        if ($cachedToken !== null) {
+            return $cachedToken;
         }
 
         $response = Http::asForm()->post('https://id.twitch.tv/oauth2/token', [
@@ -52,7 +53,7 @@ class TwitchRepositoryAPI implements TwitchRepository
         ])->get("https://api.twitch.tv/helix/search/categories", ['query' => $query]);
 
         if ($response->failed()) {
-            throw new Exception("Error al buscar categorías" . $response->body());
+            throw new Exception("Error al buscar categorías " . $response->body());
         }
 
         return $response->json()['data'] ?? [];
