@@ -8,5 +8,5 @@ interface UserRepository
 {
     public function isRegistered(string $email, ?string $apiKey = null): bool;
 
-    public function register(User $user): void;
+    public function register(string $email): User;
 }

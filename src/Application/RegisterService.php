@@ -12,14 +12,13 @@ class RegisterService
     {
     }
 
-    public function register(User $user): void
+    public function register(string $email): User
     {
-        if ($this->userRepo->isRegistered($user->getEmail())) {
+        if ($this->userRepo->isRegistered($email)) {
             throw new ConflictException();
         }
 
-        $user->createApiKey();
-
-        $this->userRepo->register($user);
+        $user = $this->userRepo->register($email);
+        return $user;
     }
 }

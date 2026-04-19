@@ -66,8 +66,10 @@ class RegisterControllerTest extends TestCase
         $mockRepo = Mockery::mock(UserRepository::class);
         $this->app->instance(UserRepository::class, $mockRepo);
 
+        $mockUser = new User('test@email.com');
+
         $mockRepo->shouldReceive('isRegistered')->with('test@email.com')->andReturn(false);
-        $mockRepo->shouldReceive('register')->with(Mockery::type(User::class))->once();
+        $mockRepo->shouldReceive('register')->with('test@email.com')->andReturn($mockUser);
 
         $response = $this->call('POST', '/register', ['email' => 'test@email.com']);
 
