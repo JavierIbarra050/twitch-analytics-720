@@ -47,8 +47,17 @@ class TwitchRepositoryAPI implements TwitchRepository
         }
 
         $data = $response->json();
+        if (
+            !is_array($data) ||
+            !isset($data['access_token'], $data['expires_in']) ||
+            !is_string($data['access_token']) ||
+            !is_numeric($data['expires_in'])
+        ) {
+            throw new Exception("Respuesta inválida al obtener token " . $response->body());
+        }
+
         $token = $data['access_token'];
-        $expiresIn = $data["expires_in"] - 200;
+        $expiresIn = max(1, ((int) $data["expires_in"]) - 200);
 
         Cache::put("twitch_app_token", $token, $expiresIn);
         return $token;
