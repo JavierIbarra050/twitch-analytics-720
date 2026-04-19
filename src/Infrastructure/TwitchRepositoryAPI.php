@@ -26,7 +26,7 @@ class TwitchRepositoryAPI implements TwitchRepository
             return Cache::get("twitch_app_token");
         }
 
-        $response = Http::post('https://api.twitch.tv/helix/oauth2/token', [
+        $response = Http::asForm()->post('https://id.twitch.tv/oauth2/token', [
             "grant_type" => "client_credentials",
             "client_id" => $this->clientId,
             "client_secret" => $this->clientSecret,
