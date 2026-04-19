@@ -22,8 +22,9 @@ class TwitchRepositoryAPI implements TwitchRepository
      */
     private function getAppToken(): string
     {
-        if (Cache::has("twitch_app_token")) {
-            return Cache::get("twitch_app_token");
+        $cachedToken = Cache::get("twitch_app_token");
+        if ($cachedToken !== null) {
+            return $cachedToken;
         }
 
         $response = Http::post('https://api.twitch.tv/helix/oauth2/token', [
