@@ -53,7 +53,7 @@ class TwitchRepositoryAPI implements TwitchRepository
         ])->get("https://api.twitch.tv/helix/search/categories", ['query' => $query]);
 
         if ($response->failed()) {
-            throw new Exception("Error al buscar categorías" . $response->body());
+            throw new Exception("Error al buscar categorías " . $response->body());
         }
 
         return $response->json()['data'] ?? [];
