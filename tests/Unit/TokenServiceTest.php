@@ -1,11 +1,12 @@
 <?php
 
-namespace Tests;
+namespace Tests\Unit;
 
 use Mockery;
 use Src\Application\TokenService;
 use Src\Domain\Repositories\UserRepository;
 use Src\Domain\User;
+use Tests\TestCase;
 
 class TokenServiceTest extends TestCase
 {
@@ -20,8 +21,10 @@ class TokenServiceTest extends TestCase
         $user->setApiKey("valida_api_key");
 
         $userRepositoryMock = Mockery::mock(UserRepository::class);
-        
-        $userRepositoryMock->shouldReceive("isRegistered")->with($user->getEmail(), $user->getApiKey())->once()->andReturn(true);
+
+        $userRepositoryMock->shouldReceive("isRegistered")
+            ->with($user->getEmail(), $user->getApiKey())->once()
+            ->andReturn(true);
 
         $tokenService = new TokenService($userRepositoryMock);
 
@@ -40,8 +43,10 @@ class TokenServiceTest extends TestCase
         $user->setApiKey("wrong_api_key");
 
         $userRepositoryMock = Mockery::mock(UserRepository::class);
-        
-        $userRepositoryMock->shouldReceive("isRegistered")->with($user->getEmail(), $user->getApiKey())->once()->andReturn(false);
+
+        $userRepositoryMock->shouldReceive("isRegistered")
+            ->with($user->getEmail(), $user->getApiKey())->once()
+            ->andReturn(false);
 
         $tokenService = new TokenService($userRepositoryMock);
 
@@ -62,13 +67,13 @@ class TokenServiceTest extends TestCase
         $user = new User("test@email.com");
 
         $userRepositoryMock = Mockery::mock(UserRepository::class);
-        
+
         $tokenService = new TokenService($userRepositoryMock);
 
         $tokenService->createJWT($user);
 
         $this->assertNotNull($user->getJwt());
-        
+
         $this->assertCount(3, explode('.', $user->getJwt()));
     }
 }

@@ -28,7 +28,12 @@ $app = new Laravel\Lumen\Application(
 
 $app->withFacades();
 
-// $app->withEloquent();
+$app->withEloquent();
+
+$app->bind(
+    Src\Domain\Repositories\UserRepository::class,
+    Src\Infrastructure\UserRepositoryDB::class
+);
 
 $app->bind(
     TwitchRepository::class,

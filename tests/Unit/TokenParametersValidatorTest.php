@@ -1,10 +1,11 @@
 <?php
 
-namespace Tests;
+namespace Tests\Unit;
 
 use App\Exceptions\BadRequestException;
 use App\Validators\TokenParametersValidator;
 use Illuminate\Http\Request;
+use Tests\TestCase;
 
 class TokenParametersValidatorTest extends TestCase
 {

@@ -43,15 +43,16 @@ class TwitchRepositoryAPI implements TwitchRepository
             "client_secret" => $this->clientSecret,
         ]);
         if ($response->failed()) {
-            throw new Exception("Error al obtener token " . $response->body());
+            throw new Exception("Error al obtener token "
+                . $response->body());
         }
 
         $data = $response->json();
         if (
-            !is_array($data) ||
-            !isset($data['access_token'], $data['expires_in']) ||
-            !is_string($data['access_token']) ||
-            !is_numeric($data['expires_in'])
+            !is_array($data)
+            || !isset($data['access_token'], $data['expires_in'])
+            || !is_string($data['access_token'])
+            || !is_numeric($data['expires_in'])
         ) {
             throw new Exception("Respuesta inválida al obtener token " . $response->body());
         }
@@ -62,13 +63,18 @@ class TwitchRepositoryAPI implements TwitchRepository
         Cache::put("twitch_app_token", $token, $expiresIn);
         return $token;
     }
+
+    /**
+     * @SuppressWarnings(PHPMD.StaticAccess)
+     */
     public function searchCategories(string $query): array
     {
         $token = $this->getAppToken();
 
         $response = Http::withHeaders([
             'Client-ID' => $this->clientId,
-            'Authorization' => 'Bearer ' . $token,
+            'Authorization' => 'Bearer '
+                . $token,
         ])->get("https://api.twitch.tv/helix/search/categories", ['query' => $query]);
 
         if ($response->failed()) {

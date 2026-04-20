@@ -1,15 +1,18 @@
 <?php
 
-namespace Tests;
+namespace Integration;
 
 use Exception;
+use Illuminate\Support\Facades\DB;
+use Laravel\Lumen\Testing\DatabaseMigrations;
 use Mockery;
-use Src\Application\RegisterService;
 use Src\Domain\Repositories\UserRepository;
-use Src\Domain\User;
+use Tests\TestCase;
 
-class RegisterControllerTest extends TestCase
+class RegisterIntegrationTest extends TestCase
 {
+    use DatabaseMigrations;
+
     /**
      * @test
      * @SuppressWarnings(PHPMD.StaticAccess)
@@ -34,9 +37,6 @@ class RegisterControllerTest extends TestCase
      */
     public function givenMissingEmailReturns400(): void
     {
-        $mockRepo = Mockery::mock(UserRepository::class);
-        $this->app->instance(UserRepository::class, $mockRepo);
-
         $response = $this->call('POST', '/register', []);
 
         $this->assertEquals(400, $response->status());
@@ -47,14 +47,19 @@ class RegisterControllerTest extends TestCase
      * @test
      * @SuppressWarnings(PHPMD.StaticAccess)
      */
-    public function givenInvalidEmailReturns409(): void
+    public function givenExistingEmailReturns409(): void
     {
-        $mockRepo = Mockery::mock(UserRepository::class);
-        $this->app->instance(UserRepository::class, $mockRepo);
+        $email = 'ejemplo@gmail.com';
+        $apiKey = 'abcde12345abcde12345abcde12345ab';
 
-        $response = $this->call('POST', '/register', ['email' => 'email invalido']);
-        $this->assertEquals(400, $response->status());
-        $this->seeJsonEquals(['error' => 'Invalid or missing "email" parameter.']);
+        DB::table('users')->insert([
+            'email' => $email,
+            'api_key' => $apiKey,
+        ]);
+
+        $response = $this->call('POST', '/register', ['email' => 'ejemplo@gmail.com']);
+        $this->assertEquals(409, $response->status());
+        $this->seeJsonEquals(['error' => 'Email already registered.']);
     }
 
     /**
@@ -63,17 +68,9 @@ class RegisterControllerTest extends TestCase
      */
     public function givenValidEmailRegistersReturns201(): void
     {
-        $mockRepo = Mockery::mock(UserRepository::class);
-        $this->app->instance(UserRepository::class, $mockRepo);
-
-        $mockUser = new User('test@email.com');
-
-        $mockRepo->shouldReceive('isRegistered')->with('test@email.com')->andReturn(false);
-        $mockRepo->shouldReceive('register')->with('test@email.com')->andReturn($mockUser);
-
         $response = $this->call('POST', '/register', ['email' => 'test@email.com']);
 
-        echo $response->getContent();
         $this->assertEquals(201, $response->status());
+        $this->seeInDatabase('users', ['email' => 'test@email.com']);
     }
 }

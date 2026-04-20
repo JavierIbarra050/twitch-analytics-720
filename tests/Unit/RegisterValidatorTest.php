@@ -1,10 +1,11 @@
 <?php
 
-namespace Tests;
+namespace Tests\Unit;
 
 use App\Exceptions\BadRequestException;
 use App\Validators\RegisterValidator;
 use Illuminate\Http\Request;
+use Tests\TestCase;
 
 class RegisterValidatorTest extends TestCase
 {

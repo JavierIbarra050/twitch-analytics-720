@@ -1,13 +1,18 @@
 <?php
 
-namespace Tests;
+namespace Integration;
 
 use Exception;
+use Illuminate\Support\Facades\DB;
+use Laravel\Lumen\Testing\DatabaseMigrations;
 use Mockery;
 use Src\Domain\Repositories\UserRepository;
+use Tests\TestCase;
 
-class TokenControllerTest extends TestCase
+class TokenIntegrationTest extends TestCase
 {
+    use DatabaseMigrations;
+
     /**
      * @test
      * @SuppressWarnings(PHPMD.StaticAccess)
@@ -16,15 +21,15 @@ class TokenControllerTest extends TestCase
     {
         $email = 'ejemplo@gmail.com';
         $apiKey = 'abcde12345abcde12345abcde12345ab';
-
-        $mockRepo = Mockery::mock(UserRepository::class);
-        $mockRepo->shouldReceive('isRegistered')->with($email, $apiKey)->andReturn(true);
-
-        $this->app->instance(UserRepository::class, $mockRepo);
+        DB::table('users')->insert([
+            'email' => $email,
+            'api_key' => $apiKey,
+        ]);
 
         $response = $this->call('POST', '/token', ['email' => $email, 'api_key' => $apiKey]);
 
         $this->assertEquals(200, $response->status());
+
         $data = json_decode($response->getContent(), true);
         $this->assertArrayHasKey('token', $data);
     }
@@ -35,11 +40,13 @@ class TokenControllerTest extends TestCase
      */
     public function givenInvalidCredentialsReturns401(): void
     {
-        $mockRepo = Mockery::mock(UserRepository::class);
-        $mockRepo->shouldReceive('isRegistered')->andReturn(false);
-        $this->app->instance(UserRepository::class, $mockRepo);
+        //not added to table users
 
-        $response = $this->call('POST', '/token', ['email' => 'test@email.com', 'api_key' => 'invalid_key']);
+        $response = $this->call(
+            'POST',
+            '/token',
+            ['email' => 'test@email.com', 'api_key' => 'abcde12345abcde12345abcde12345ab']
+        );
 
         $this->assertEquals(401, $response->status());
     }
@@ -50,11 +57,14 @@ class TokenControllerTest extends TestCase
      */
     public function givenMissingParametersReturns400(): void
     {
-        $mockRepo = Mockery::mock(UserRepository::class);
-        $this->app->instance(UserRepository::class, $mockRepo);
+        $email = 'ejemplo@gmail.com';
+        $apiKey = 'abcde12345abcde12345abcde12345ab';
+        DB::table('users')->insert([
+            'email' => $email,
+            'api_key' => $apiKey,
+        ]);
 
-        $response = $this->call('POST', '/token', ['email' => 'test@test.com']);
-
+        $response = $this->call('POST', '/token', ['email' => $email]);
 
         $this->assertEquals(400, $response->status());
         $this->seeJsonEquals(['error' => 'Invalid or missing parameters.']);

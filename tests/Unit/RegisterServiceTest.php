@@ -1,12 +1,13 @@
 <?php
 
-namespace Tests;
+namespace Tests\Unit;
 
 use App\Exceptions\ConflictException;
+use Mockery;
 use Src\Application\RegisterService;
 use Src\Domain\Repositories\UserRepository;
 use Src\Domain\User;
-use Mockery;
+use Tests\TestCase;
 
 /**
  * @SuppressWarnings(PHPMD.StaticAccess)
