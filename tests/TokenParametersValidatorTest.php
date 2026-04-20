@@ -44,7 +44,7 @@ class TokenParametersValidatorTest extends TestCase
 
         $request = Request::create('/token', 'POST', [
             'email' => 'invalid',
-            'apiKey' => 'abdb4783bddb3b',
+            'api_key' => 'abdb4783bddb3b',
         ]);
 
         TokenParametersValidator::validate($request);
@@ -60,7 +60,7 @@ class TokenParametersValidatorTest extends TestCase
         $request = Request::create('/token', 'POST', [
 
             'email' => 'emailvalido@gmail.com',
-            'apiKey' => 'abdb4783bddb3b',
+            'api_key' => 'abdb4783bddb3b',
         ]);
 
         TokenParametersValidator::validate($request);
