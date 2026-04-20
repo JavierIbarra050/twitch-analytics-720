@@ -1,5 +1,8 @@
 <?php
 
+use Src\Domain\Repositories\TwitchRepository;
+use Src\Infrastructure\TwitchRepositoryAPI;
+
 require_once __DIR__ . '/../vendor/autoload.php';
 
 (new Laravel\Lumen\Bootstrap\LoadEnvironmentVariables(
@@ -27,6 +30,10 @@ $app->withFacades();
 
 // $app->withEloquent();
 
+$app->bind(
+    TwitchRepository::class,
+    TwitchRepositoryAPI::class
+);
 /*
 |--------------------------------------------------------------------------
 | Register Container Bindings
