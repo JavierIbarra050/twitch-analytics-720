@@ -41,4 +41,24 @@ class SearchCategoriesServiceTest extends TestCase
 
         $this->assertEquals($expected, $result);
     }
+
+    /**
+     * @test
+     * @SuppressWarnings(PHPMD.StaticAccess)
+     */
+    public function givenQueryWithNoResultsReturnsEmptyArray(): void
+    {
+        $twitchRepositoryMock = Mockery::mock(TwitchRepository::class);
+
+        $twitchRepositoryMock->shouldReceive("searchCategories")
+            ->with("unknown")->once()
+            ->andReturn([]);
+
+        $service = new SearchCategoriesService($twitchRepositoryMock);
+
+        $result = $service->search("unknown");
+
+        $this->assertEmpty($result);
+        $this->assertIsArray($result);
+    }
 }
