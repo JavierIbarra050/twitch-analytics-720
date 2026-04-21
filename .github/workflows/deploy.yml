@@ -18,6 +18,12 @@ jobs:
           php-version: '8.3'
 
       - name: Instalar dependencias de Composer
+        run: composer install --prefer-dist --no-progress --no-interaction
+
+      - name: Ejecutar validaciones de código (GrumPHP)
+        run: vendor/bin/grumphp run --no-interaction
+
+      - name: Preparar para producción (eliminar dependencias dev)
         run: composer install --no-dev --optimize-autoloader
 
       - name: Subir archivos a Alwaysdata
