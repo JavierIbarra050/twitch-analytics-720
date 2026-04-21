@@ -12,7 +12,6 @@ class SearchCategoriesController extends Controller
 {
     public function __construct()
     {
-
     }
 
     /**
@@ -25,7 +24,7 @@ class SearchCategoriesController extends Controller
             $query = $request->query('query');
 
             $categories = null; //$this->searchCategoriesService->searchCategories($query);
-            return response()->json($categorias, 200);
+            return response()->json($categories, 200);
         } catch (BadRequestException $e) {
             return response()->json(['error' => 'Invalid or missing "query" parameter.'], 400);
         } catch (UnauthorizedException $e) {

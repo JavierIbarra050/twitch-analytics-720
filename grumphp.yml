@@ -13,7 +13,7 @@ grumphp:
 
     git_branch_name:
       whitelist:
-        - '/^\d+-[a-zA-Z0-9\-]+$/'
+        - '/^(main|master|\d+-[a-zA-Z0-9\-]+)$/'
       metadata:
         label: 'BRANCH FORMAT EXPECTED: "issueNumber-branch-description"'
 
