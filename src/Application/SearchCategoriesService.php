@@ -17,14 +17,13 @@ class SearchCategoriesService
         $resultadoFinal = [];
 
         foreach ($categories as $category) {
-            
             $urlOriginal = $category['box_art_url'];
             $urlFinal = str_replace(['{width}', '{height}'], ['285', '380'], $urlOriginal);
 
             $elementoFormateado = [
                 "id"          => $category['id'],
                 "name"        => $category['name'],
-                "box_art_url" => $urlFinal
+                "box_art_url" => $urlFinal,
             ];
 
             $resultadoFinal[] = $elementoFormateado;
