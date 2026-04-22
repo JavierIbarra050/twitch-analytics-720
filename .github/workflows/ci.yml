@@ -1,0 +1,26 @@
+name: Continuous Integration
+
+on:
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  validar-codigo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener el código
+        uses: actions/checkout@v4
+
+      - name: Configurar PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+
+      - name: Instalar dependencias (con dev)
+        run: composer install --prefer-dist --no-progress --no-interaction
+
+      - name: Ejecutar GrumPHP
+        run: vendor/bin/grumphp run --no-interaction
+
+      - name: Ejecutar Tests (PHPUnit)
+        run: vendor/bin/phpunit
