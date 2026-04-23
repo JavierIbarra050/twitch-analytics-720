@@ -49,6 +49,29 @@ class Handler extends ExceptionHandler
      */
     public function render($request, Throwable $exception)
     {
+        if ($exception instanceof UnauthorizedException) {
+            return response()->json([
+                'error' => $this->getUnauthorizedMessage($request),
+            ], 401);
+        }
+
         return parent::render($request, $exception);
+    }
+
+    /**
+     * Get an accurate unauthorized error message for the current request.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return string
+     */
+    private function getUnauthorizedMessage($request)
+    {
+        $authorizationHeader = $request->header('Authorization');
+
+        if ($authorizationHeader === null || trim($authorizationHeader) === '') {
+            return 'Unauthorized. Authorization token is missing.';
+        }
+
+        return 'Unauthorized. Token is invalid or has expired.';
     }
 }
