@@ -7,10 +7,12 @@ use App\Exceptions\ConflictException;
 use App\Exceptions\UnauthorizedException;
 use Exception;
 use Illuminate\Http\Request;
+use App\Validators\SearchCategoriesValidator;
+use Src\Application\SearchCategoriesService;
 
 class SearchCategoriesController extends Controller
 {
-    public function __construct()
+    public function __construct(private SearchCategoriesService $categoriesService)
     {
     }
 
@@ -20,10 +22,10 @@ class SearchCategoriesController extends Controller
     public function searchCategories(Request $request)
     {
         try {
-            //SearchCategoriesValidator::validate($request);
+            SearchCategoriesValidator::validate($request);
             $query = $request->query('query');
 
-            $categories = null; //$this->searchCategoriesService->searchCategories($query);
+            $categories = $this->categoriesService->search($query);
             return response()->json($categories, 200);
         } catch (BadRequestException $e) {
             return response()->json(['error' => 'Invalid or missing "query" parameter.'], 400);
