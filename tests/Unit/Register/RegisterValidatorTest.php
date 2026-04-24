@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Unit;
+namespace Tests\Unit\Register;
 
 use App\Exceptions\BadRequestException;
 use App\Validators\RegisterValidator;

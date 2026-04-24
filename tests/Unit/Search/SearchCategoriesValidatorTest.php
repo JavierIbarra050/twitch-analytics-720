@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Unit;
+namespace Tests\Unit\Search;
 
 use App\Exceptions\BadRequestException;
 use App\Validators\SearchCategoriesValidator;
