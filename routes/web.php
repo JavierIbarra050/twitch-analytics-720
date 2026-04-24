@@ -19,6 +19,7 @@ $router->post('/token', 'TokenController@authenticate');
 
 $router->group(['middleware' => 'jwt'], function () use ($router) {
     $router->get('/analytics/search', 'SearchCategoriesController@searchCategories');
+    $router->get('/analytics/games', 'AnalyticsGamesController@analyzeGames');
 });
 
 $router->get('/', function () use ($router) {
