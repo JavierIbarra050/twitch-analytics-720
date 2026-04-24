@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Exceptions\BadRequestException;
 use App\Exceptions\UnauthorizedException;
+use App\Validators\AnalyticsGamesValidator;
 use Exception;
 use Illuminate\Http\Request;
 
@@ -19,8 +20,7 @@ class AnalyticsGamesController extends Controller
     public function analyzeGames(Request $request)
     {
         try {
-            //TODO: Validator del endpoint
-            //AnalyticsGamesValidator::validate($request);
+            AnalyticsGamesValidator::validate($request);
             $limit = $request->query('limit');
 
             //TODO: Service del endpoint, argumento -> limit
