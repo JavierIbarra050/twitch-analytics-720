@@ -138,4 +138,39 @@ class TwitchRepositoryAPITest extends TestCase
         $this->assertIsArray($result);
         $this->assertEmpty($result);
     }
+
+    /**
+     * @test
+     * @SuppressWarnings(PHPMD.StaticAccess)
+     */
+    public function givenValidQueryReturnsTopFirstGames(): void
+    {
+        $this->markTestIncomplete();
+
+        Http::fake([
+            'https://id.twitch.tv/oauth2/token' => Http::response([
+                'access_token' => 'fake_token',
+                'expires_in' => 3600,
+            ], 200),
+
+            'https://api.twitch.tv/helix/games/top?first*' => Http::response([
+                'data' => [
+                    [
+                        'id' => '509658',
+                        'name' => 'Just Chatting',
+                        'box_art_url' => 'https://static-cdn.jtvnw.net/ttv-boxart/509658-{width}x{height}.jpg',
+                        'igdb_id' => '',
+
+                    ],
+                ],
+            ], 200),
+        ]);
+        $repo = new TwitchRepositoryAPI();
+        $result = $repo->getTopGames(1);
+
+        $this->assertIsArray($result);
+        $this->assertCount(1, $result);
+        $this->assertEquals('509658', $result[0]['id']);
+        $this->assertEquals('Just Chatting', $result[0]['name']);
+    }
 }
