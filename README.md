@@ -139,3 +139,17 @@ docker run -it -v "${PWD}:/app" twitch-analytics-720 bash
 # Ejecutar los tests dentro del contenedor
 vendor/bin/phpunit
 ```
+## Cobertura de tests
+Se utiliza una extensión para comprobar la cobertura de los tests dentro del contenedor Docker.
+```bash
+# Instalar la extensión para el PHP de la imagen oficial
+pecl install pcov
+
+# Activarla en el PHP del contenedor
+echo "extension=pcov.so" > /usr/local/etc/php/conf.d/pcov.ini
+
+# Crear report en carpeta coverage-report
+php -d pcov.enabled=1 -d pcov.directory=. vendor/bin/phpunit --coverage-html coverage-report
+
+# Abrir coverage-report/index.html
+```

@@ -6,3 +6,4 @@ Homestead.yaml
 .phpunit.result.cache
 .php-cs-fixer.cache
 git rm --cached .php-cs-fixer.cache
+/coverage-report

@@ -4,9 +4,18 @@
          bootstrap="vendor/autoload.php"
          colors="true"
 >
+    <source>
+        <include>
+            <directory suffix=".php">./app/Http/Controllers</directory>
+            <directory suffix=".php">./app/Validators</directory>
+            <directory suffix=".php">./src</directory>
+            <file>./app/Http/Middleware/JwtMiddleware.php</file>
+        </include>
+    </source>
+
     <testsuites>
         <testsuite name="Application Test Suite">
-            <directory suffix="Test.php">./tests</directory>
+            <directory>./tests</directory>
         </testsuite>
     </testsuites>
     <php>
