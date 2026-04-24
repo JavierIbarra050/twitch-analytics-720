@@ -143,7 +143,7 @@ class TwitchRepositoryAPITest extends TestCase
      * @test
      * @SuppressWarnings(PHPMD.StaticAccess)
      */
-    public function givenValidQueryReturnsTopFirstGames(): void
+    public function getTopGamesReturnsArrayOfGame(): void
     {
         $this->markTestIncomplete();
 
@@ -172,5 +172,69 @@ class TwitchRepositoryAPITest extends TestCase
         $this->assertCount(1, $result);
         $this->assertEquals('509658', $result[0]['id']);
         $this->assertEquals('Just Chatting', $result[0]['name']);
+    }
+
+    /**
+     * @test
+     * @SuppressWarnings(PHPMD.StaticAccess)
+     */
+    public function getStreamsReturnsArrayOfStreams(): void
+    {
+        $this->markTestIncomplete();
+        Http::fake([
+            'id.twitch.tv/oauth2/token' => Http::response([
+                'access_token' => 'fake_token',
+                'expires_in' => 3600,
+            ], 200),
+
+            'api.twitch.tv/helix/streams*' => Http::response([
+                'data' => [
+                    [
+                        "id" => "123456789",
+                        "user_id" => "141981764",
+                        "user_login" => "twitchdev",
+                        "user_name" => "TwitchDev",
+                        "game_id" => "509658",
+                        "game_name" => "Just Chatting",
+                        "type" => "live",
+                        "title" => "Building the future of Twitch",
+                        "viewer_count" => 45000,
+                        "started_at" => "2026-01-26T08:00:00Z",
+                        "language" => "en",
+                        "thumbnail_url" => "https://static-cdn.jtvnw.net/...",
+                        "is_mature" => false,
+                    ],
+                    [
+                        "id" => "987654321",
+                        "user_id" => "123456",
+                        "user_login" => "streamer2",
+                        "user_name" => "Streamer2",
+                        "game_id" => "509658",
+                        "game_name" => "Just Chatting",
+                        "viewer_count" => 12000,
+                    ],
+                    [
+                        "id" => "555555555",
+                        "user_id" => "789012",
+                        "user_login" => "gamer1",
+                        "user_name" => "Gamer1",
+                        "game_id" => "32982",
+                        "game_name" => "Grand Theft Auto V",
+                        "viewer_count" => 28000,
+                    ],
+                ],
+            ], 200),
+        ]);
+
+        $repo = new TwitchRepositoryAPI();
+
+        $streams = $repo->getStreams(['509658', '32982']);
+
+        $this->assertIsArray($streams);
+        $this->assertCount(3, $streams);
+
+        $this->assertEquals('123456789', $streams[0]['id']);
+        $this->assertEquals('509658', $streams[0]['game_id']);
+        $this->assertEquals(45000, $streams[0]['viewer_count']);
     }
 }
