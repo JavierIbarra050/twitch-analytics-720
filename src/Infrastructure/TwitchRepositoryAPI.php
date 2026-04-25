@@ -88,4 +88,62 @@ class TwitchRepositoryAPI implements TwitchRepository
 
         return $data['data'];
     }
+
+    /**
+     * @SuppressWarnings(PHPMD.StaticAccess)
+     */
+    public function getTopGames(int $limit): array
+    {
+        $token = $this->getAppToken();
+
+        $response = Http::withHeaders([
+            'Client-ID' => $this->clientId,
+            'Authorization' => 'Bearer ' . $token,
+        ])->get("https://api.twitch.tv/helix/games/top", ['first' => $limit]);
+
+        if ($response->failed()) {
+            throw new Exception("Error al buscar los top juegos: " . $response->body());
+        }
+
+        $data = $response->json();
+        if (!is_array($data) || !isset($data['data']) || !is_array($data['data'])) {
+            return [];
+        }
+
+        return $data['data'];
+    }
+
+    /**
+     * @SuppressWarnings(PHPMD.StaticAccess)
+     */
+    public function getStreamsByGameIds(array $gameIds): array
+    {
+        $validIds = array_filter(array_map('trim', $gameIds));
+
+        if (empty($validIds)) {
+            return [];
+        }
+
+        $token = $this->getAppToken();
+        $queryString = 'first=100';
+        foreach ($validIds as $id) {
+            $queryString .= '&game_id=' . urlencode((string) $id);
+        }
+
+        $response = Http::withHeaders([
+            'Client-ID' => $this->clientId,
+            'Authorization' => 'Bearer ' . $token,
+        ])->get("https://api.twitch.tv/helix/streams?" . $queryString);
+
+        if ($response->failed()) {
+            throw new Exception("Error al buscar streams: " . $response->body());
+        }
+
+        $data = $response->json();
+        if (!is_array($data) || !isset($data['data']) || !is_array($data['data'])) {
+            return [];
+        }
+
+        return $data['data'];
+    }
 }

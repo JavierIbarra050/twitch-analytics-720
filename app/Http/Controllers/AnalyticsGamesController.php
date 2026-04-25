@@ -7,10 +7,11 @@ use App\Exceptions\UnauthorizedException;
 use App\Validators\AnalyticsGamesValidator;
 use Exception;
 use Illuminate\Http\Request;
+use Src\Application\AnalyticsGamesService;
 
 class AnalyticsGamesController extends Controller
 {
-    public function __construct(/* private AnalyticsGamesService $analyticsGamesService */)
+    public function __construct(private AnalyticsGamesService $gamesService)
     {
     }
 
@@ -21,10 +22,8 @@ class AnalyticsGamesController extends Controller
     {
         try {
             AnalyticsGamesValidator::validate($request);
-            $limit = $request->query('limit');
-
-            //TODO: Service del endpoint, argumento -> limit
-            $games = null; //$this->analyticsGamesService->getTopGames($limit);
+            $limit = (int) $request->query('limit', 3);
+            $games = $this->gamesService->getGames($limit);
 
             return response()->json($games, 200);
         } catch (BadRequestException $e) {
