@@ -27,5 +27,6 @@
 
         <env name="TWITCH_CLIENT_ID" value="id_falso_para_tests"/>
         <env name="TWITCH_CLIENT_SECRET" value="secreto_falso_para_tests"/>
+        <env name="JWT_SECRET" value="clave-testing-jwt-middleware-1234"/>
     </php>
 </phpunit>
