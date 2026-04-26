@@ -8,6 +8,9 @@ use Illuminate\Support\Facades\Http;
 use Src\Infrastructure\TwitchRepositoryAPI;
 use Tests\TestCase;
 
+/**
+ * @SuppressWarnings(PHPMD.TooManyPublicMethods)
+ */
 class TwitchRepositoryAPITest extends TestCase
 {
     /**
@@ -21,6 +24,42 @@ class TwitchRepositoryAPITest extends TestCase
         putenv("TWITCH_CLIENT_SECRET=fake_twitch_client_secret");
 
         Cache::flush();
+    }
+
+    /**
+     * @test
+     * @SuppressWarnings(PHPMD.StaticAccess)
+     */
+    public function givenMissingClientIdThrowsException(): void
+    {
+        putenv('TWITCH_CLIENT_ID=');
+        unset($_ENV['TWITCH_CLIENT_ID']);
+        unset($_SERVER['TWITCH_CLIENT_ID']);
+
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage('Falta la variable de entorno TWITCH_CLIENT_ID');
+
+        new TwitchRepositoryAPI();
+    }
+
+    /**
+     * @test
+     * @SuppressWarnings(PHPMD.StaticAccess)
+     */
+    public function givenMissingClientSecretThrowsException(): void
+    {
+        putenv('TWITCH_CLIENT_ID=fake_id');
+        $_ENV['TWITCH_CLIENT_ID'] = 'fake_id';
+        $_SERVER['TWITCH_CLIENT_ID'] = 'fake_id';
+
+        putenv('TWITCH_CLIENT_SECRET=');
+        unset($_ENV['TWITCH_CLIENT_SECRET']);
+        unset($_SERVER['TWITCH_CLIENT_SECRET']);
+
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage('Falta la variable de entorno TWITCH_CLIENT_SECRET');
+
+        new TwitchRepositoryAPI();
     }
 
     /**
@@ -118,7 +157,7 @@ class TwitchRepositoryAPITest extends TestCase
      * @test
      * @SuppressWarnings(PHPMD.StaticAccess)
      */
-    public function whenTwitchAPIReturnsNoDataReturnsEmptyArray(): void
+    public function whenTwitchAPIReturnsDataEmptyReturnsEmptyArray(): void
     {
         Http::fake([
             'https://id.twitch.tv/oauth2/token' => Http::response([
@@ -145,7 +184,6 @@ class TwitchRepositoryAPITest extends TestCase
      */
     public function getTopGamesReturnsArrayOfGames(): void
     {
-        $this->markTestIncomplete();
 
         Http::fake([
             'https://id.twitch.tv/oauth2/token' => Http::response([
@@ -178,9 +216,8 @@ class TwitchRepositoryAPITest extends TestCase
      * @test
      * @SuppressWarnings(PHPMD.StaticAccess)
      */
-    public function getStreamsReturnsArrayOfStreams(): void
+    public function getStreamsByGameIdsReturnsArrayOfStreams(): void
     {
-        $this->markTestIncomplete();
         Http::fake([
             'https://id.twitch.tv/oauth2/token' => Http::response([
                 'access_token' => 'fake_token',
@@ -228,7 +265,7 @@ class TwitchRepositoryAPITest extends TestCase
 
         $repo = new TwitchRepositoryAPI();
 
-        $streams = $repo->getStreams(['509658', '32982']);
+        $streams = $repo->getStreamsByGameIds(['509658', '32982']);
 
         $this->assertIsArray($streams);
         $this->assertCount(3, $streams);
@@ -236,5 +273,141 @@ class TwitchRepositoryAPITest extends TestCase
         $this->assertEquals('123456789', $streams[0]['id']);
         $this->assertEquals('509658', $streams[0]['game_id']);
         $this->assertEquals(45000, $streams[0]['viewer_count']);
+    }
+
+    /**
+     * @test
+     * @SuppressWarnings(PHPMD.StaticAccess)
+     */
+    public function getStreamsByGameIdsWithEmptyArrayReturnsEmptyArray(): void
+    {
+        $repo = new TwitchRepositoryAPI();
+        $result = $repo->getStreamsByGameIds([]);
+
+        $this->assertIsArray($result);
+        $this->assertEmpty($result);
+    }
+
+    /**
+     * @test
+     * @SuppressWarnings(PHPMD.StaticAccess)
+     */
+    public function whenGetAppTokenFailsThrowsException(): void
+    {
+        Http::fake([
+            'https://id.twitch.tv/oauth2/token*' => Http::response('Internal Server Error', 500),
+        ]);
+
+        $repo = new TwitchRepositoryAPI();
+        $this->expectException(Exception::class);
+        $repo->getTopGames(1);
+    }
+
+    /**
+     * @test
+     * @SuppressWarnings(PHPMD.StaticAccess)
+     */
+    public function whenGetTopGamesFailsThrowsException(): void
+    {
+        Http::fake([
+            'https://id.twitch.tv/oauth2/token' => Http::response(
+                ['access_token' => 'fake', 'expires_in' => 3600],
+                200
+            ),
+            'https://api.twitch.tv/helix/games/top*' => Http::response('Internal Server Error', 500),
+        ]);
+
+        $repo = new TwitchRepositoryAPI();
+        $this->expectException(Exception::class);
+        $repo->getTopGames(1);
+    }
+
+    /**
+     * @test
+     * @SuppressWarnings(PHPMD.StaticAccess)
+     */
+    public function whenGetStreamsByGameIdsFailsThrowsException(): void
+    {
+        Http::fake([
+            'https://id.twitch.tv/oauth2/token' => Http::response(
+                ['access_token' => 'fake', 'expires_in' => 3600],
+                200
+            ),
+            'https://api.twitch.tv/helix/streams*' => Http::response('Bad Request', 400),
+        ]);
+
+        $repo = new TwitchRepositoryAPI();
+        $this->expectException(Exception::class);
+        $repo->getStreamsByGameIds(['12345']);
+    }
+
+    /**
+     * @test
+     * @SuppressWarnings(PHPMD.StaticAccess)
+     */
+    public function whenTwitchSearchReturnsNoDataReturnsEmptyArray(): void
+    {
+        Http::fake([
+            'https://id.twitch.tv/oauth2/token' => Http::response([
+                'access_token' => 'fake_token',
+                'expires_in' => 3600,
+            ], 200),
+
+            'https://api.twitch.tv/helix/search/categories*' => Http::response([
+            ], 200),
+        ]);
+
+        $repo = new TwitchRepositoryAPI();
+
+        $result = $repo->searchCategories('league');
+
+        $this->assertIsArray($result);
+        $this->assertEmpty($result);
+    }
+
+    /**
+     * @test
+     * @SuppressWarnings(PHPMD.StaticAccess)
+     */
+    public function whenGetTopGamesReturnsNoDataReturnsEmptyArray(): void
+    {
+        Http::fake([
+            'https://id.twitch.tv/oauth2/token' => Http::response([
+                'access_token' => 'fake_token',
+                'expires_in' => 3600,
+            ], 200),
+
+            'https://api.twitch.tv/helix/games/top*' => Http::response([], 200),
+        ]);
+
+        $repo = new TwitchRepositoryAPI();
+
+        $result = $repo->getTopGames(1);
+
+        $this->assertIsArray($result);
+        $this->assertEmpty($result);
+    }
+
+    /**
+     * @test
+     * @SuppressWarnings(PHPMD.StaticAccess)
+     */
+    public function whenGetStreamsByGameIdsReturnsNoDataReturnsEmptyArray(): void
+    {
+        Http::fake([
+            'https://id.twitch.tv/oauth2/token' => Http::response([
+                'access_token' => 'fake_token',
+                'expires_in' => 3600,
+            ], 200),
+
+            'https://api.twitch.tv/helix/streams*' => Http::response([], 200),
+        ]);
+
+        $repo = new TwitchRepositoryAPI();
+
+        $result = $repo->getStreamsByGameIds(['12345']);
+
+        $this->assertIsArray($result);
+        $this->assertEmpty($result);
     }
 }
